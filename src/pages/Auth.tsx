@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -7,34 +9,120 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Building2 } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
+
+const emailSchema = z.string().trim().email("E-mail inválido").max(255);
+const passwordSchema = z.string().min(6, "Senha deve ter pelo menos 6 caracteres");
 
 export default function Auth() {
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [loginData, setLoginData] = useState({ email: "", password: "" });
+  const [registerData, setRegisterData] = useState({ email: "", password: "" });
+
+  useEffect(() => {
+    if (!loading && user) {
+      navigate("/properties");
+    }
+  }, [user, loading, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
+
+    try {
+      emailSchema.parse(loginData.email);
+      passwordSchema.parse(loginData.password);
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email: loginData.email,
+        password: loginData.password,
+      });
+
+      if (error) throw error;
+
       toast.success("Login realizado com sucesso!");
-      // In a real app, redirect to dashboard
-      window.location.href = "/properties";
-    }, 1500);
+      navigate("/properties");
+    } catch (error: any) {
+      console.error("Login error:", error);
+      if (error instanceof z.ZodError) {
+        toast.error(error.errors[0].message);
+      } else if (error.message === "Invalid login credentials") {
+        toast.error("E-mail ou senha incorretos");
+      } else {
+        toast.error(error.message || "Erro ao fazer login");
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
+
+    try {
+      emailSchema.parse(registerData.email);
+      passwordSchema.parse(registerData.password);
+
+      const { error } = await supabase.auth.signUp({
+        email: registerData.email,
+        password: registerData.password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth`,
+        },
+      });
+
+      if (error) throw error;
+
       toast.success("Conta criada! Redirecionando...");
-      // In a real app, redirect to onboarding
-    }, 1500);
+      navigate("/onboarding");
+    } catch (error: any) {
+      console.error("Register error:", error);
+      if (error instanceof z.ZodError) {
+        toast.error(error.errors[0].message);
+      } else if (error.message === "User already registered") {
+        toast.error("Este e-mail já está cadastrado");
+      } else {
+        toast.error(error.message || "Erro ao criar conta");
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
+
+  const handlePasswordReset = async () => {
+    const email = loginData.email;
+    if (!email) {
+      toast.error("Digite seu e-mail primeiro");
+      return;
+    }
+
+    try {
+      emailSchema.parse(email);
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth`,
+      });
+
+      if (error) throw error;
+      toast.success("E-mail de recuperação enviado!");
+    } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        toast.error(error.errors[0].message);
+      } else {
+        toast.error("Erro ao enviar e-mail de recuperação");
+      }
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-secondary p-4">
@@ -71,6 +159,8 @@ export default function Auth() {
                       id="email"
                       type="email"
                       placeholder="seu@email.com"
+                      value={loginData.email}
+                      onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
                       required
                     />
                   </div>
@@ -80,13 +170,19 @@ export default function Auth() {
                       id="password"
                       type="password"
                       placeholder="••••••••"
+                      value={loginData.password}
+                      onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
                       required
                     />
                   </div>
                   <div className="text-right">
-                    <a href="#" className="text-sm text-primary hover:underline">
+                    <button
+                      type="button"
+                      onClick={handlePasswordReset}
+                      className="text-sm text-primary hover:underline"
+                    >
                       Esqueceu a senha?
-                    </a>
+                    </button>
                   </div>
                 </CardContent>
                 <CardFooter>
@@ -113,29 +209,13 @@ export default function Auth() {
               <form onSubmit={handleRegister}>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="company">Nome da Imobiliária</Label>
-                    <Input
-                      id="company"
-                      type="text"
-                      placeholder="Sua Imobiliária"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Seu Nome</Label>
-                    <Input
-                      id="name"
-                      type="text"
-                      placeholder="João Silva"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
                     <Label htmlFor="register-email">E-mail</Label>
                     <Input
                       id="register-email"
                       type="email"
                       placeholder="seu@email.com"
+                      value={registerData.email}
+                      onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
                       required
                     />
                   </div>
@@ -145,6 +225,8 @@ export default function Auth() {
                       id="register-password"
                       type="password"
                       placeholder="••••••••"
+                      value={registerData.password}
+                      onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
                       required
                     />
                   </div>

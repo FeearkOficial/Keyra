@@ -1,0 +1,145 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Check, Building2 } from "lucide-react";
+import { toast } from "sonner";
+
+interface Plan {
+  id: string;
+  name: string;
+  price_cents: number;
+  interval: string;
+  max_users: number;
+  max_properties: number;
+  features: any;
+  priority_support: boolean;
+}
+
+export default function Plans() {
+  const navigate = useNavigate();
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadPlans();
+  }, []);
+
+  const loadPlans = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("plans")
+        .select("*")
+        .eq("active", true)
+        .order("price_cents");
+
+      if (error) throw error;
+      setPlans(data || []);
+    } catch (error: any) {
+      console.error("Error loading plans:", error);
+      toast.error("Erro ao carregar planos");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSelectPlan = (planId: string) => {
+    toast.info("Em breve! Sistema de pagamento será integrado.");
+  };
+
+  const formatPrice = (cents: number) => {
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    }).format(cents / 100);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-secondary py-12 px-4">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-12">
+          <Building2 className="h-12 w-12 text-primary mx-auto mb-4" />
+          <h1 className="text-4xl font-bold mb-4">Escolha seu Plano</h1>
+          <p className="text-xl text-muted-foreground">
+            Selecione o plano ideal para sua imobiliária
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8 mb-8">
+          {plans.map((plan) => (
+            <Card key={plan.id} className={plan.name === "Pro" ? "border-primary shadow-lg" : ""}>
+              <CardHeader>
+                {plan.name === "Pro" && (
+                  <Badge className="w-fit mb-2">Mais Popular</Badge>
+                )}
+                <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                <CardDescription>
+                  <span className="text-3xl font-bold text-foreground">
+                    {formatPrice(plan.price_cents)}
+                  </span>
+                  /{plan.interval === "month" ? "mês" : "ano"}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-primary" />
+                    <span>Até {plan.max_users} usuários</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-primary" />
+                    <span>
+                      {plan.max_properties === 999999
+                        ? "Imóveis ilimitados"
+                        : `Até ${plan.max_properties} imóveis`}
+                    </span>
+                  </div>
+                  {plan.features?.modules && Array.isArray(plan.features.modules) && (
+                    <>
+                      {plan.features.modules.map((module: string, idx: number) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <Check className="h-4 w-4 text-primary" />
+                          <span>{module}</span>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                  {plan.priority_support && (
+                    <div className="flex items-center gap-2">
+                      <Check className="h-4 w-4 text-primary" />
+                      <span>Suporte Prioritário</span>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+              <CardFooter>
+                <Button
+                  className="w-full gradient-primary shadow-primary"
+                  onClick={() => handleSelectPlan(plan.id)}
+                >
+                  Selecionar {plan.name}
+                </Button>
+              </CardFooter>
+            </Card>
+          ))}
+        </div>
+
+        <div className="text-center">
+          <Button variant="outline" onClick={() => navigate("/properties")}>
+            ← Voltar para o Dashboard
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
