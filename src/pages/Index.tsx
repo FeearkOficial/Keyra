@@ -1,14 +1,281 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { 
+  Building2, 
+  Users, 
+  FileText, 
+  BarChart3, 
+  Sparkles,
+  Shield,
+  Zap,
+  CheckCircle2,
+  ArrowRight
+} from "lucide-react";
+import heroImage from "@/assets/hero-real-estate.jpg";
 
-const Index = () => {
+const features = [
+  {
+    icon: Building2,
+    title: "Gestão de Imóveis",
+    description: "Organize seu portfólio completo com descrições geradas por IA"
+  },
+  {
+    icon: Users,
+    title: "CRM Completo",
+    description: "Gerencie leads, clientes e proprietários em um só lugar"
+  },
+  {
+    icon: FileText,
+    title: "Contratos Digitais",
+    description: "Assinatura eletrônica integrada para agilizar negociações"
+  },
+  {
+    icon: BarChart3,
+    title: "Relatórios Inteligentes",
+    description: "Dashboards em tempo real com insights do seu negócio"
+  },
+  {
+    icon: Sparkles,
+    title: "IA Integrada",
+    description: "Descrições automáticas e sugestões de precificação"
+  },
+  {
+    icon: Shield,
+    title: "Segurança Total",
+    description: "Dados isolados por empresa com backup automático"
+  }
+];
+
+const plans = [
+  {
+    name: "Starter",
+    price: "R$ 79",
+    description: "Ideal para imobiliárias em crescimento",
+    features: [
+      "Até 3 usuários",
+      "50 imóveis ativos",
+      "Gestão de clientes",
+      "Suporte por email"
+    ]
+  },
+  {
+    name: "Pro",
+    price: "R$ 149",
+    description: "Para equipes profissionais",
+    features: [
+      "Até 10 usuários",
+      "200 imóveis ativos",
+      "Financeiro completo",
+      "Relatórios avançados",
+      "Portal do cliente",
+      "Suporte prioritário"
+    ],
+    highlighted: true
+  },
+  {
+    name: "Premium",
+    price: "R$ 249",
+    description: "Solução completa e escalável",
+    features: [
+      "Até 30 usuários",
+      "Imóveis ilimitados",
+      "IA com créditos mensais",
+      "BI avançado",
+      "API personalizada",
+      "Suporte 24/7"
+    ]
+  }
+];
+
+export default function Index() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen">
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto flex h-16 items-center justify-between px-4">
+          <div className="flex items-center gap-2">
+            <Building2 className="h-8 w-8 text-primary" />
+            <span className="text-2xl font-bold">Rede Corretor</span>
+          </div>
+          <nav className="hidden md:flex items-center gap-6">
+            <a href="#features" className="text-sm font-medium hover:text-primary transition-smooth">
+              Recursos
+            </a>
+            <a href="#plans" className="text-sm font-medium hover:text-primary transition-smooth">
+              Planos
+            </a>
+            <a href="#about" className="text-sm font-medium hover:text-primary transition-smooth">
+              Sobre
+            </a>
+          </nav>
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" asChild>
+              <Link to="/auth">Entrar</Link>
+            </Button>
+            <Button className="gradient-primary shadow-primary" asChild>
+              <Link to="/auth">Começar Grátis</Link>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 gradient-hero opacity-90" />
+        <div className="absolute inset-0">
+          <img
+            src={heroImage}
+            alt="Modern Real Estate"
+            className="w-full h-full object-cover opacity-20"
+          />
+        </div>
+        <div className="relative container mx-auto px-4 py-24 md:py-32">
+          <div className="max-w-3xl mx-auto text-center text-white">
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full mb-6">
+              <Zap className="h-4 w-4 text-yellow-400" />
+              <span className="text-sm font-medium">Plataforma SaaS Multi-Empresa</span>
+            </div>
+            <h1 className="text-5xl md:text-7xl font-bold mb-6">
+              Gestão Imobiliária
+              <span className="block gradient-text">Inteligente</span>
+            </h1>
+            <p className="text-xl md:text-2xl mb-8 text-white/90">
+              Transforme sua imobiliária com tecnologia de ponta. Gerencie imóveis, clientes e contratos em uma plataforma completa com IA integrada.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button size="lg" className="bg-white text-primary hover:bg-white/90 shadow-xl" asChild>
+                <Link to="/properties">
+                  Ver Demonstração
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10" asChild>
+                <Link to="/auth">Criar Conta Grátis</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section id="features" className="py-20 md:py-32 bg-secondary">
+        <div className="container mx-auto px-4">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-4xl font-bold mb-4">
+              Tudo que sua imobiliária precisa
+            </h2>
+            <p className="text-lg text-muted-foreground">
+              Uma plataforma completa para gerenciar todos os aspectos do seu negócio imobiliário
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {features.map((feature, index) => (
+              <Card key={index} className="gradient-card hover:shadow-lg transition-smooth">
+                <CardHeader>
+                  <div className="h-12 w-12 rounded-lg gradient-primary flex items-center justify-center mb-4 shadow-primary">
+                    <feature.icon className="h-6 w-6 text-white" />
+                  </div>
+                  <CardTitle>{feature.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground">{feature.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Plans */}
+      <section id="plans" className="py-20 md:py-32">
+        <div className="container mx-auto px-4">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-4xl font-bold mb-4">
+              Planos para todos os tamanhos
+            </h2>
+            <p className="text-lg text-muted-foreground">
+              Escolha o plano ideal para sua imobiliária e comece a transformar seu negócio hoje
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            {plans.map((plan, index) => (
+              <Card 
+                key={index} 
+                className={`relative ${plan.highlighted ? 'border-primary border-2 shadow-primary' : 'gradient-card'}`}
+              >
+                {plan.highlighted && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+                    <span className="gradient-primary px-4 py-1 rounded-full text-sm text-white font-medium shadow-primary">
+                      Mais Popular
+                    </span>
+                  </div>
+                )}
+                <CardHeader className="text-center pb-8">
+                  <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                  <div className="mt-4">
+                    <span className="text-4xl font-bold">{plan.price}</span>
+                    <span className="text-muted-foreground">/mês</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-2">{plan.description}</p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {plan.features.map((feature, featureIndex) => (
+                    <div key={featureIndex} className="flex items-center gap-3">
+                      <CheckCircle2 className="h-5 w-5 text-success flex-shrink-0" />
+                      <span className="text-sm">{feature}</span>
+                    </div>
+                  ))}
+                  <Button 
+                    className={`w-full mt-6 ${plan.highlighted ? 'gradient-primary shadow-primary' : ''}`}
+                    variant={plan.highlighted ? 'default' : 'outline'}
+                    asChild
+                  >
+                    <Link to="/auth">Começar Agora</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-20 md:py-32 bg-secondary">
+        <div className="container mx-auto px-4">
+          <Card className="gradient-hero overflow-hidden">
+            <CardContent className="p-12 md:p-16 text-center text-white">
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">
+                Pronto para revolucionar sua imobiliária?
+              </h2>
+              <p className="text-xl mb-8 text-white/90 max-w-2xl mx-auto">
+                Junte-se a centenas de imobiliárias que já transformaram sua gestão com a Rede Corretor
+              </p>
+              <Button size="lg" className="bg-white text-primary hover:bg-white/90 shadow-xl" asChild>
+                <Link to="/auth">
+                  Começar Gratuitamente
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-border py-12">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <Building2 className="h-6 w-6 text-primary" />
+              <span className="font-bold">Rede Corretor</span>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              © 2025 Rede Corretor. Todos os direitos reservados.
+            </p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
-};
-
-export default Index;
+}

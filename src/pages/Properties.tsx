@@ -1,0 +1,262 @@
+import { useState } from "react";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Plus, Search, MapPin, Bed, Bath, Square, Building2 } from "lucide-react";
+import propertyPlaceholder from "@/assets/property-placeholder.jpg";
+
+// Mock data
+const properties = [
+  {
+    id: 1,
+    title: "Apartamento Moderno no Centro",
+    type: "Apartamento",
+    status: "Disponível",
+    price: 450000,
+    address: "Rua das Flores, 123 - Centro",
+    bedrooms: 3,
+    bathrooms: 2,
+    area: 120,
+    image: propertyPlaceholder,
+  },
+  {
+    id: 2,
+    title: "Casa com Quintal em Bairro Nobre",
+    type: "Casa",
+    status: "Disponível",
+    price: 850000,
+    address: "Av. Principal, 456 - Jardins",
+    bedrooms: 4,
+    bathrooms: 3,
+    area: 250,
+    image: propertyPlaceholder,
+  },
+  {
+    id: 3,
+    title: "Cobertura Duplex com Vista Mar",
+    type: "Cobertura",
+    status: "Negociação",
+    price: 1200000,
+    address: "Av. Beira Mar, 789 - Praia",
+    bedrooms: 5,
+    bathrooms: 4,
+    area: 350,
+    image: propertyPlaceholder,
+  },
+  {
+    id: 4,
+    title: "Studio Compacto Próximo ao Metrô",
+    type: "Studio",
+    status: "Disponível",
+    price: 280000,
+    address: "Rua dos Estudantes, 321 - Vila",
+    bedrooms: 1,
+    bathrooms: 1,
+    area: 45,
+    image: propertyPlaceholder,
+  },
+];
+
+const statusColors = {
+  "Disponível": "bg-success text-success-foreground",
+  "Negociação": "bg-yellow-500 text-white",
+  "Vendido": "bg-muted text-muted-foreground",
+};
+
+export default function Properties() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filteredProperties = properties.filter((property) => {
+    const matchesSearch = property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      property.address.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesType = typeFilter === "all" || property.type === typeFilter;
+    const matchesStatus = statusFilter === "all" || property.status === statusFilter;
+    return matchesSearch && matchesType && matchesStatus;
+  });
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Imóveis</h1>
+            <p className="text-muted-foreground mt-1">
+              Gerencie seu portfólio de imóveis
+            </p>
+          </div>
+          <Button className="gradient-primary shadow-primary">
+            <Plus className="mr-2 h-4 w-4" />
+            Novo Imóvel
+          </Button>
+        </div>
+
+        {/* Filters */}
+        <Card>
+          <CardContent className="pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="relative md:col-span-2">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Buscar por título ou endereço..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Tipo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os tipos</SelectItem>
+                  <SelectItem value="Apartamento">Apartamento</SelectItem>
+                  <SelectItem value="Casa">Casa</SelectItem>
+                  <SelectItem value="Cobertura">Cobertura</SelectItem>
+                  <SelectItem value="Studio">Studio</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os status</SelectItem>
+                  <SelectItem value="Disponível">Disponível</SelectItem>
+                  <SelectItem value="Negociação">Negociação</SelectItem>
+                  <SelectItem value="Vendido">Vendido</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Card className="gradient-card">
+            <CardHeader className="pb-3">
+              <div className="text-sm font-medium text-muted-foreground">Total de Imóveis</div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">{properties.length}</div>
+            </CardContent>
+          </Card>
+          <Card className="gradient-card">
+            <CardHeader className="pb-3">
+              <div className="text-sm font-medium text-muted-foreground">Disponíveis</div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-success">
+                {properties.filter(p => p.status === "Disponível").length}
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="gradient-card">
+            <CardHeader className="pb-3">
+              <div className="text-sm font-medium text-muted-foreground">Em Negociação</div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-yellow-600">
+                {properties.filter(p => p.status === "Negociação").length}
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="gradient-card">
+            <CardHeader className="pb-3">
+              <div className="text-sm font-medium text-muted-foreground">Valor Total</div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">
+                {new Intl.NumberFormat('pt-BR', {
+                  style: 'currency',
+                  currency: 'BRL',
+                  notation: 'compact',
+                  maximumFractionDigits: 1
+                }).format(properties.reduce((acc, p) => acc + p.price, 0))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Properties Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredProperties.map((property) => (
+            <Card key={property.id} className="overflow-hidden hover:shadow-lg transition-smooth">
+              <div className="relative h-48 overflow-hidden">
+                <img
+                  src={property.image}
+                  alt={property.title}
+                  className="w-full h-full object-cover transition-smooth hover:scale-110"
+                />
+                <Badge className={`absolute top-4 right-4 ${statusColors[property.status as keyof typeof statusColors]}`}>
+                  {property.status}
+                </Badge>
+              </div>
+              <CardHeader>
+                <div className="space-y-1">
+                  <h3 className="font-semibold text-lg line-clamp-1">{property.title}</h3>
+                  <div className="flex items-center text-sm text-muted-foreground">
+                    <MapPin className="h-4 w-4 mr-1" />
+                    <span className="line-clamp-1">{property.address}</span>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-3 gap-4 text-sm">
+                  <div className="flex items-center gap-1">
+                    <Bed className="h-4 w-4 text-muted-foreground" />
+                    <span>{property.bedrooms}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Bath className="h-4 w-4 text-muted-foreground" />
+                    <span>{property.bathrooms}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Square className="h-4 w-4 text-muted-foreground" />
+                    <span>{property.area}m²</span>
+                  </div>
+                </div>
+              </CardContent>
+              <CardFooter className="flex items-center justify-between border-t pt-4">
+                <div>
+                  <div className="text-xs text-muted-foreground">Valor</div>
+                  <div className="text-xl font-bold text-primary">
+                    {new Intl.NumberFormat('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL',
+                      maximumFractionDigits: 0
+                    }).format(property.price)}
+                  </div>
+                </div>
+                <Button variant="outline" size="sm">
+                  Ver Detalhes
+                </Button>
+              </CardFooter>
+            </Card>
+          ))}
+        </div>
+
+        {filteredProperties.length === 0 && (
+          <Card className="py-12">
+            <CardContent className="text-center text-muted-foreground">
+              <Building2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+              <p className="text-lg">Nenhum imóvel encontrado</p>
+              <p className="text-sm mt-2">Tente ajustar os filtros de busca</p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </DashboardLayout>
+  );
+}
