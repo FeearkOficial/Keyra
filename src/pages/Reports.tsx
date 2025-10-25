@@ -1,0 +1,234 @@
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BarChart3, TrendingUp, FileText, DollarSign } from "lucide-react";
+import { useProperties } from "@/hooks/useProperties";
+import { useClients } from "@/hooks/useClients";
+import { useContracts } from "@/hooks/useContracts";
+import { useFinancial } from "@/hooks/useFinancial";
+
+export default function Reports() {
+  const { properties } = useProperties();
+  const { clients } = useClients();
+  const { contracts } = useContracts();
+  const { transactions } = useFinancial();
+
+  const propertiesByType = properties.reduce((acc, prop) => {
+    acc[prop.type] = (acc[prop.type] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const contractsByType = contracts.reduce((acc, contract) => {
+    const type = contract.contract_type === "sale" ? "Vendas" : "Locações";
+    acc[type] = (acc[type] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const revenueByCategory = transactions
+    .filter(t => t.transaction_type === "income" && t.status === "paid")
+    .reduce((acc, t) => {
+      acc[t.category] = (acc[t.category] || 0) + t.amount_cents;
+      return acc;
+    }, {} as Record<string, number>);
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold">Relatórios</h1>
+          <p className="text-muted-foreground">Análises e insights do seu negócio</p>
+        </div>
+
+        <Tabs defaultValue="overview" className="space-y-4">
+          <TabsList>
+            <TabsTrigger value="overview">Visão Geral</TabsTrigger>
+            <TabsTrigger value="properties">Imóveis</TabsTrigger>
+            <TabsTrigger value="contracts">Contratos</TabsTrigger>
+            <TabsTrigger value="financial">Financeiro</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total de Imóveis</CardTitle>
+                  <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{properties.length}</div>
+                  <p className="text-xs text-muted-foreground">Cadastrados no sistema</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Clientes Ativos</CardTitle>
+                  <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">
+                    {clients.filter(c => c.status === "active").length}
+                  </div>
+                  <p className="text-xs text-muted-foreground">De {clients.length} total</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Contratos</CardTitle>
+                  <FileText className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{contracts.length}</div>
+                  <p className="text-xs text-muted-foreground">Total de contratos</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Transações</CardTitle>
+                  <DollarSign className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{transactions.length}</div>
+                  <p className="text-xs text-muted-foreground">Registros financeiros</p>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="properties" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Imóveis por Tipo</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {Object.entries(propertiesByType).map(([type, count]) => (
+                    <div key={type} className="flex items-center justify-between">
+                      <span className="font-medium">{type}</span>
+                      <span className="text-muted-foreground">{count} imóveis</span>
+                    </div>
+                  ))}
+                  {Object.keys(propertiesByType).length === 0 && (
+                    <p className="text-center text-muted-foreground">Nenhum imóvel cadastrado</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Imóveis por Status</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {["Disponível", "Negociação", "Vendido", "Alugado"].map((status) => {
+                    const count = properties.filter(p => p.status === status).length;
+                    return (
+                      <div key={status} className="flex items-center justify-between">
+                        <span className="font-medium">{status}</span>
+                        <span className="text-muted-foreground">{count} imóveis</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="contracts" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Contratos por Tipo</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {Object.entries(contractsByType).map(([type, count]) => (
+                    <div key={type} className="flex items-center justify-between">
+                      <span className="font-medium">{type}</span>
+                      <span className="text-muted-foreground">{count} contratos</span>
+                    </div>
+                  ))}
+                  {Object.keys(contractsByType).length === 0 && (
+                    <p className="text-center text-muted-foreground">Nenhum contrato cadastrado</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Contratos por Status</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {["draft", "active", "completed", "cancelled"].map((status) => {
+                    const count = contracts.filter(c => c.status === status).length;
+                    const labels: Record<string, string> = {
+                      draft: "Rascunho",
+                      active: "Ativo",
+                      completed: "Concluído",
+                      cancelled: "Cancelado",
+                    };
+                    return (
+                      <div key={status} className="flex items-center justify-between">
+                        <span className="font-medium">{labels[status]}</span>
+                        <span className="text-muted-foreground">{count} contratos</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="financial" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Receitas por Categoria</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {Object.entries(revenueByCategory).map(([category, amount]) => (
+                    <div key={category} className="flex items-center justify-between">
+                      <span className="font-medium capitalize">{category}</span>
+                      <span className="text-green-600">
+                        R$ {(amount / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  ))}
+                  {Object.keys(revenueByCategory).length === 0 && (
+                    <p className="text-center text-muted-foreground">Nenhuma receita registrada</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Status de Pagamentos</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {["pending", "paid", "overdue", "cancelled"].map((status) => {
+                    const count = transactions.filter(t => t.status === status).length;
+                    const labels: Record<string, string> = {
+                      pending: "Pendente",
+                      paid: "Pago",
+                      overdue: "Atrasado",
+                      cancelled: "Cancelado",
+                    };
+                    return (
+                      <div key={status} className="flex items-center justify-between">
+                        <span className="font-medium">{labels[status]}</span>
+                        <span className="text-muted-foreground">{count} transações</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </DashboardLayout>
+  );
+}

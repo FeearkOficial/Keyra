@@ -1,0 +1,91 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useCompany } from "./useCompany";
+import { toast } from "@/hooks/use-toast";
+import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+
+export function useProperties() {
+  const queryClient = useQueryClient();
+  const { data: company } = useCompany();
+
+  const query = useQuery({
+    queryKey: ["properties", company?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("properties")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data as Tables<"properties">[];
+    },
+    enabled: !!company,
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (property: TablesInsert<"properties">) => {
+      const { data, error } = await supabase
+        .from("properties")
+        .insert(property)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["properties"] });
+      toast({ title: "Imóvel criado com sucesso" });
+    },
+    onError: () => {
+      toast({ title: "Erro ao criar imóvel", variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, ...updates }: TablesUpdate<"properties"> & { id: string }) => {
+      const { data, error } = await supabase
+        .from("properties")
+        .update(updates)
+        .eq("id", id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["properties"] });
+      toast({ title: "Imóvel atualizado com sucesso" });
+    },
+    onError: () => {
+      toast({ title: "Erro ao atualizar imóvel", variant: "destructive" });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("properties")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["properties"] });
+      toast({ title: "Imóvel deletado com sucesso" });
+    },
+    onError: () => {
+      toast({ title: "Erro ao deletar imóvel", variant: "destructive" });
+    },
+  });
+
+  return {
+    properties: query.data ?? [],
+    isLoading: query.isLoading,
+    createProperty: createMutation.mutate,
+    updateProperty: updateMutation.mutate,
+    deleteProperty: deleteMutation.mutate,
+  };
+}

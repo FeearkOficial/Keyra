@@ -14,6 +14,68 @@ export type Database = {
   }
   public: {
     Tables: {
+      clients: {
+        Row: {
+          address: string | null
+          city: string | null
+          client_type: string
+          company_id: string
+          cpf_cnpj: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          full_name: string
+          id: string
+          notes: string | null
+          phone: string
+          state: string | null
+          status: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          client_type?: string
+          company_id: string
+          cpf_cnpj?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          full_name: string
+          id?: string
+          notes?: string | null
+          phone: string
+          state?: string | null
+          status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          client_type?: string
+          company_id?: string
+          cpf_cnpj?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          full_name?: string
+          id?: string
+          notes?: string | null
+          phone?: string
+          state?: string | null
+          status?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clients_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       companies: {
         Row: {
           active: boolean | null
@@ -48,6 +110,166 @@ export type Database = {
             columns: ["plan_id"]
             isOneToOne: false
             referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contracts: {
+        Row: {
+          client_id: string
+          commission_amount_cents: number | null
+          commission_percentage: number | null
+          company_id: string
+          contract_number: string
+          contract_type: string
+          created_at: string
+          created_by: string | null
+          documents: Json | null
+          end_date: string | null
+          id: string
+          payment_method: string | null
+          property_id: string
+          signed_at: string | null
+          start_date: string
+          status: string
+          terms: string | null
+          updated_at: string
+          value_cents: number
+        }
+        Insert: {
+          client_id: string
+          commission_amount_cents?: number | null
+          commission_percentage?: number | null
+          company_id: string
+          contract_number: string
+          contract_type: string
+          created_at?: string
+          created_by?: string | null
+          documents?: Json | null
+          end_date?: string | null
+          id?: string
+          payment_method?: string | null
+          property_id: string
+          signed_at?: string | null
+          start_date: string
+          status?: string
+          terms?: string | null
+          updated_at?: string
+          value_cents: number
+        }
+        Update: {
+          client_id?: string
+          commission_amount_cents?: number | null
+          commission_percentage?: number | null
+          company_id?: string
+          contract_number?: string
+          contract_type?: string
+          created_at?: string
+          created_by?: string | null
+          documents?: Json | null
+          end_date?: string | null
+          id?: string
+          payment_method?: string | null
+          property_id?: string
+          signed_at?: string | null
+          start_date?: string
+          status?: string
+          terms?: string | null
+          updated_at?: string
+          value_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contracts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      financial_transactions: {
+        Row: {
+          amount_cents: number
+          category: string
+          company_id: string
+          contract_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string
+          due_date: string
+          id: string
+          notes: string | null
+          payment_date: string | null
+          payment_method: string | null
+          receipt_url: string | null
+          status: string
+          transaction_type: string
+          updated_at: string
+        }
+        Insert: {
+          amount_cents: number
+          category: string
+          company_id: string
+          contract_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description: string
+          due_date: string
+          id?: string
+          notes?: string | null
+          payment_date?: string | null
+          payment_method?: string | null
+          receipt_url?: string | null
+          status?: string
+          transaction_type: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          category?: string
+          company_id?: string
+          contract_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          due_date?: string
+          id?: string
+          notes?: string | null
+          payment_date?: string | null
+          payment_method?: string | null
+          receipt_url?: string | null
+          status?: string
+          transaction_type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_transactions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_transactions_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
             referencedColumns: ["id"]
           },
         ]
@@ -119,6 +341,83 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "profiles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      properties: {
+        Row: {
+          address: string
+          area_sqm: number | null
+          bathrooms: number | null
+          bedrooms: number | null
+          city: string
+          company_id: string
+          created_at: string
+          description: string | null
+          features: Json | null
+          id: string
+          images: Json | null
+          parking_spaces: number | null
+          price_cents: number
+          rental_price_cents: number | null
+          state: string
+          status: string
+          title: string
+          type: string
+          updated_at: string
+          zip_code: string | null
+        }
+        Insert: {
+          address: string
+          area_sqm?: number | null
+          bathrooms?: number | null
+          bedrooms?: number | null
+          city: string
+          company_id: string
+          created_at?: string
+          description?: string | null
+          features?: Json | null
+          id?: string
+          images?: Json | null
+          parking_spaces?: number | null
+          price_cents: number
+          rental_price_cents?: number | null
+          state: string
+          status?: string
+          title: string
+          type: string
+          updated_at?: string
+          zip_code?: string | null
+        }
+        Update: {
+          address?: string
+          area_sqm?: number | null
+          bathrooms?: number | null
+          bedrooms?: number | null
+          city?: string
+          company_id?: string
+          created_at?: string
+          description?: string | null
+          features?: Json | null
+          id?: string
+          images?: Json | null
+          parking_spaces?: number | null
+          price_cents?: number
+          rental_price_cents?: number | null
+          state?: string
+          status?: string
+          title?: string
+          type?: string
+          updated_at?: string
+          zip_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "properties_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
