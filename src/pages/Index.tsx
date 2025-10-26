@@ -111,10 +111,10 @@ export default function Index() {
           </nav>
           <div className="flex items-center gap-4">
             <Button variant="ghost" asChild>
-              <Link to="/auth">Entrar</Link>
+              <Link to="/auth?mode=login">Entrar</Link>
             </Button>
             <Button className="gradient-primary shadow-primary" asChild>
-              <Link to="/auth">Começar Grátis</Link>
+              <Link to="/auth?mode=register">Começar Grátis</Link>
             </Button>
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function Index() {
                 </Link>
               </Button>
               <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10" asChild>
-                <Link to="/auth">Criar Conta Grátis</Link>
+                <Link to="/auth?mode=register">Criar Conta Grátis</Link>
               </Button>
             </div>
           </div>
@@ -231,7 +231,7 @@ export default function Index() {
                     variant={plan.highlighted ? 'default' : 'outline'}
                     asChild
                   >
-                    <Link to="/auth">Começar Agora</Link>
+                    <Link to="/auth?mode=register">Começar Agora</Link>
                   </Button>
                 </CardContent>
               </Card>
@@ -252,7 +252,7 @@ export default function Index() {
                 Junte-se a centenas de imobiliárias que já transformaram sua gestão com a Rede Corretor
               </p>
               <Button size="lg" className="bg-white text-primary hover:bg-white/90 shadow-xl" asChild>
-                <Link to="/auth">
+                <Link to="/auth?mode=register">
                   Começar Gratuitamente
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
