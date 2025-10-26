@@ -3,39 +3,27 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, FileText, Search } from "lucide-react";
+import { Plus, FileText, Search, Pencil } from "lucide-react";
 import { useContracts } from "@/hooks/useContracts";
 import { useProperties } from "@/hooks/useProperties";
 import { useClients } from "@/hooks/useClients";
 import { useCompany } from "@/hooks/useCompany";
 import { useAuth } from "@/contexts/AuthContext";
+import { ContractDialog } from "@/components/contracts/ContractDialog";
 
 export default function Contracts() {
-  const { contracts, createContract, isLoading } = useContracts();
+  const { contracts, createContract, updateContract, isLoading } = useContracts();
   const { properties } = useProperties();
   const { clients } = useClients();
   const { data: company } = useCompany();
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [open, setOpen] = useState(false);
-  
-  const [formData, setFormData] = useState({
-    contract_number: "",
-    property_id: "",
-    client_id: "",
-    contract_type: "sale",
-    start_date: "",
-    end_date: "",
-    value_cents: "",
-    payment_method: "",
-    commission_percentage: "",
-  });
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingContract, setEditingContract] = useState<any>(null);
 
   const filteredContracts = contracts.filter((contract) => {
     const matchesSearch =
@@ -46,31 +34,30 @@ export default function Contracts() {
     return matchesSearch && matchesStatus;
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (data: any) => {
     if (!company?.id || !user?.id) return;
-    
-    createContract({
-      ...formData,
+
+    const contractData = {
+      ...data,
       company_id: company.id,
       created_by: user.id,
-      value_cents: parseInt(formData.value_cents) * 100,
-      commission_percentage: formData.commission_percentage ? parseFloat(formData.commission_percentage) : null,
-      end_date: formData.end_date || null,
-    });
-    
-    setOpen(false);
-    setFormData({
-      contract_number: "",
-      property_id: "",
-      client_id: "",
-      contract_type: "sale",
-      start_date: "",
-      end_date: "",
-      value_cents: "",
-      payment_method: "",
-      commission_percentage: "",
-    });
+    };
+
+    if (editingContract) {
+      updateContract({ id: editingContract.id, ...contractData });
+    } else {
+      createContract(contractData);
+    }
+  };
+
+  const handleNewContract = () => {
+    setEditingContract(null);
+    setDialogOpen(true);
+  };
+
+  const handleEditContract = (contract: any) => {
+    setEditingContract(contract);
+    setDialogOpen(true);
   };
 
   const statusColors: Record<string, string> = {
@@ -95,147 +82,10 @@ export default function Contracts() {
             <h1 className="text-3xl font-bold">Contratos</h1>
             <p className="text-muted-foreground">Gerencie seus contratos</p>
           </div>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Novo Contrato
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Criar Novo Contrato</DialogTitle>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="contract_number">Número do Contrato *</Label>
-                    <Input
-                      id="contract_number"
-                      value={formData.contract_number}
-                      onChange={(e) => setFormData({ ...formData, contract_number: e.target.value })}
-                      placeholder="CT-2024-001"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="contract_type">Tipo de Contrato *</Label>
-                    <Select
-                      value={formData.contract_type}
-                      onValueChange={(value) => setFormData({ ...formData, contract_type: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="sale">Venda</SelectItem>
-                        <SelectItem value="rental">Locação</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="property_id">Imóvel *</Label>
-                    <Select
-                      value={formData.property_id}
-                      onValueChange={(value) => setFormData({ ...formData, property_id: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione um imóvel" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {properties.map((property) => (
-                          <SelectItem key={property.id} value={property.id}>
-                            {property.title} - {property.address}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="client_id">Cliente *</Label>
-                    <Select
-                      value={formData.client_id}
-                      onValueChange={(value) => setFormData({ ...formData, client_id: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione um cliente" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {clients.map((client) => (
-                          <SelectItem key={client.id} value={client.id}>
-                            {client.full_name} - {client.phone}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="start_date">Data de Início *</Label>
-                    <Input
-                      id="start_date"
-                      type="date"
-                      value={formData.start_date}
-                      onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="end_date">Data de Término</Label>
-                    <Input
-                      id="end_date"
-                      type="date"
-                      value={formData.end_date}
-                      onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="value_cents">Valor (R$) *</Label>
-                    <Input
-                      id="value_cents"
-                      type="number"
-                      value={formData.value_cents}
-                      onChange={(e) => setFormData({ ...formData, value_cents: e.target.value })}
-                      placeholder="150000"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="commission_percentage">Comissão (%)</Label>
-                    <Input
-                      id="commission_percentage"
-                      type="number"
-                      step="0.01"
-                      value={formData.commission_percentage}
-                      onChange={(e) => setFormData({ ...formData, commission_percentage: e.target.value })}
-                      placeholder="5.0"
-                    />
-                  </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="payment_method">Forma de Pagamento</Label>
-                    <Select
-                      value={formData.payment_method}
-                      onValueChange={(value) => setFormData({ ...formData, payment_method: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="cash">À vista</SelectItem>
-                        <SelectItem value="financing">Financiamento</SelectItem>
-                        <SelectItem value="installments">Parcelado</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                    Cancelar
-                  </Button>
-                  <Button type="submit">Criar Contrato</Button>
-                </div>
-              </form>
-            </DialogContent>
-          </Dialog>
+          <Button onClick={handleNewContract}>
+            <Plus className="mr-2 h-4 w-4" />
+            Novo Contrato
+          </Button>
         </div>
 
         <Card>
@@ -291,6 +141,7 @@ export default function Contracts() {
                     <TableHead>Valor</TableHead>
                     <TableHead>Data Início</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead className="w-[80px]">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -322,6 +173,15 @@ export default function Contracts() {
                           {statusLabels[contract.status]}
                         </Badge>
                       </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleEditContract(contract)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -329,6 +189,15 @@ export default function Contracts() {
             )}
           </CardContent>
         </Card>
+
+        <ContractDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          contract={editingContract}
+          properties={properties || []}
+          clients={clients || []}
+          onSubmit={handleSubmit}
+        />
       </div>
     </DashboardLayout>
   );
