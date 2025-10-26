@@ -25,10 +25,17 @@ export default function Auth() {
   const [registerData, setRegisterData] = useState({ email: "", password: "" });
 
   useEffect(() => {
-    if (!loading && user) {
+    // If user is authenticated and explicitly wants to login (not register), logout first
+    if (!loading && user && mode === "login") {
+      supabase.auth.signOut();
+      return;
+    }
+    
+    // If user is authenticated and not trying to login, redirect to dashboard
+    if (!loading && user && mode !== "login") {
       navigate("/dashboard");
     }
-  }, [user, loading, navigate]);
+  }, [user, loading, navigate, mode]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
