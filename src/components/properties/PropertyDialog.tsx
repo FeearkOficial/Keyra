@@ -72,19 +72,19 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
     resolver: zodResolver(propertySchema),
     defaultValues: {
       title: "",
-      type: "Apartamento",
-      status: "Disponível",
+      type: "",
+      status: "",
       price_cents: 0,
-      rental_price_cents: 0,
+      rental_price_cents: undefined,
       address: "",
       city: "",
       state: "",
       zip_code: "",
       description: "",
-      bedrooms: 0,
-      bathrooms: 0,
-      area_sqm: 0,
-      parking_spaces: 0,
+      bedrooms: undefined,
+      bathrooms: undefined,
+      area_sqm: undefined,
+      parking_spaces: undefined,
       images: [],
     },
   });
@@ -193,7 +193,7 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue />
+                          <SelectValue placeholder="Selecione o tipo do imóvel" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -219,7 +219,7 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue />
+                          <SelectValue placeholder="Selecione o status" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -344,8 +344,10 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
                     <FormControl>
                       <Input
                         type="number"
+                        placeholder="0"
                         {...field}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
+                        onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
+                        value={field.value ?? ""}
                       />
                     </FormControl>
                     <FormMessage />
@@ -362,8 +364,10 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
                     <FormControl>
                       <Input
                         type="number"
+                        placeholder="0"
                         {...field}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
+                        onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
+                        value={field.value ?? ""}
                       />
                     </FormControl>
                     <FormMessage />
@@ -380,8 +384,10 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
                     <FormControl>
                       <Input
                         type="number"
+                        placeholder="0"
                         {...field}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
+                        onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
+                        value={field.value ?? ""}
                       />
                     </FormControl>
                     <FormMessage />
@@ -398,8 +404,10 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
                     <FormControl>
                       <Input
                         type="number"
+                        placeholder="0"
                         {...field}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
+                        onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
+                        value={field.value ?? ""}
                       />
                     </FormControl>
                     <FormMessage />
