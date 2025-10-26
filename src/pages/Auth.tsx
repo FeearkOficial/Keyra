@@ -23,7 +23,7 @@ export default function Auth() {
 
   useEffect(() => {
     if (!loading && user) {
-      navigate("/properties");
+      navigate("/dashboard");
     }
   }, [user, loading, navigate]);
 
@@ -43,7 +43,7 @@ export default function Auth() {
       if (error) throw error;
 
       toast.success("Login realizado com sucesso!");
-      navigate("/properties");
+      navigate("/dashboard");
     } catch (error: any) {
       console.error("Login error:", error);
       if (error instanceof z.ZodError) {

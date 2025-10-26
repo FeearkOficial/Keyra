@@ -67,7 +67,7 @@ export default function Onboarding() {
       if (roleError) throw roleError;
 
       toast.success("Conta configurada com sucesso!");
-      navigate("/properties");
+      navigate("/dashboard");
     } catch (error: any) {
       console.error("Onboarding error:", error);
       if (error instanceof z.ZodError) {

@@ -11,60 +11,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Search, MapPin, Bed, Bath, Square, Building2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Plus, Search, MapPin, Bed, Bath, Square, Building2, Pencil, Trash2 } from "lucide-react";
 import propertyPlaceholder from "@/assets/property-placeholder.jpg";
-
-// Mock data
-const properties = [
-  {
-    id: 1,
-    title: "Apartamento Moderno no Centro",
-    type: "Apartamento",
-    status: "Disponível",
-    price: 450000,
-    address: "Rua das Flores, 123 - Centro",
-    bedrooms: 3,
-    bathrooms: 2,
-    area: 120,
-    image: propertyPlaceholder,
-  },
-  {
-    id: 2,
-    title: "Casa com Quintal em Bairro Nobre",
-    type: "Casa",
-    status: "Disponível",
-    price: 850000,
-    address: "Av. Principal, 456 - Jardins",
-    bedrooms: 4,
-    bathrooms: 3,
-    area: 250,
-    image: propertyPlaceholder,
-  },
-  {
-    id: 3,
-    title: "Cobertura Duplex com Vista Mar",
-    type: "Cobertura",
-    status: "Negociação",
-    price: 1200000,
-    address: "Av. Beira Mar, 789 - Praia",
-    bedrooms: 5,
-    bathrooms: 4,
-    area: 350,
-    image: propertyPlaceholder,
-  },
-  {
-    id: 4,
-    title: "Studio Compacto Próximo ao Metrô",
-    type: "Studio",
-    status: "Disponível",
-    price: 280000,
-    address: "Rua dos Estudantes, 321 - Vila",
-    bedrooms: 1,
-    bathrooms: 1,
-    area: 45,
-    image: propertyPlaceholder,
-  },
-];
+import { useProperties } from "@/hooks/useProperties";
+import { PropertyDialog } from "@/components/properties/PropertyDialog";
+import type { Tables } from "@/integrations/supabase/types";
 
 const statusColors = {
   "Disponível": "bg-success text-success-foreground",
@@ -73,9 +34,14 @@ const statusColors = {
 };
 
 export default function Properties() {
+  const { properties, isLoading, createProperty, updateProperty, deleteProperty } = useProperties();
   const [searchTerm, setSearchTerm] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingProperty, setEditingProperty] = useState<Tables<"properties"> | undefined>();
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [propertyToDelete, setPropertyToDelete] = useState<string | null>(null);
 
   const filteredProperties = properties.filter((property) => {
     const matchesSearch = property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -84,6 +50,37 @@ export default function Properties() {
     const matchesStatus = statusFilter === "all" || property.status === statusFilter;
     return matchesSearch && matchesType && matchesStatus;
   });
+
+  const handleNewProperty = () => {
+    setEditingProperty(undefined);
+    setDialogOpen(true);
+  };
+
+  const handleEditProperty = (property: Tables<"properties">) => {
+    setEditingProperty(property);
+    setDialogOpen(true);
+  };
+
+  const handleSaveProperty = (data: any) => {
+    if (editingProperty) {
+      updateProperty(data);
+    } else {
+      createProperty(data);
+    }
+  };
+
+  const handleDeleteClick = (id: string) => {
+    setPropertyToDelete(id);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (propertyToDelete) {
+      deleteProperty(propertyToDelete);
+      setDeleteDialogOpen(false);
+      setPropertyToDelete(null);
+    }
+  };
 
   return (
     <DashboardLayout>
@@ -96,7 +93,7 @@ export default function Properties() {
               Gerencie seu portfólio de imóveis
             </p>
           </div>
-          <Button className="gradient-primary shadow-primary">
+          <Button className="gradient-primary shadow-primary" onClick={handleNewProperty}>
             <Plus className="mr-2 h-4 w-4" />
             Novo Imóvel
           </Button>
@@ -183,19 +180,24 @@ export default function Properties() {
                   currency: 'BRL',
                   notation: 'compact',
                   maximumFractionDigits: 1
-                }).format(properties.reduce((acc, p) => acc + p.price, 0))}
+                }).format(properties.reduce((acc, p) => acc + p.price_cents / 100, 0))}
               </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Properties Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProperties.map((property) => (
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredProperties.map((property) => (
             <Card key={property.id} className="overflow-hidden hover:shadow-lg transition-smooth">
               <div className="relative h-48 overflow-hidden">
                 <img
-                  src={property.image}
+                  src={propertyPlaceholder}
                   alt={property.title}
                   className="w-full h-full object-cover transition-smooth hover:scale-110"
                 />
@@ -216,15 +218,15 @@ export default function Properties() {
                 <div className="grid grid-cols-3 gap-4 text-sm">
                   <div className="flex items-center gap-1">
                     <Bed className="h-4 w-4 text-muted-foreground" />
-                    <span>{property.bedrooms}</span>
+                    <span>{property.bedrooms || 0}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Bath className="h-4 w-4 text-muted-foreground" />
-                    <span>{property.bathrooms}</span>
+                    <span>{property.bathrooms || 0}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Square className="h-4 w-4 text-muted-foreground" />
-                    <span>{property.area}m²</span>
+                    <span>{property.area_sqm || 0}m²</span>
                   </div>
                 </div>
               </CardContent>
@@ -236,27 +238,69 @@ export default function Properties() {
                       style: 'currency',
                       currency: 'BRL',
                       maximumFractionDigits: 0
-                    }).format(property.price)}
+                    }).format(property.price_cents / 100)}
                   </div>
                 </div>
-                <Button variant="outline" size="sm">
-                  Ver Detalhes
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleEditProperty(property)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleDeleteClick(property.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
               </CardFooter>
             </Card>
           ))}
-        </div>
+          </div>
+        )}
 
-        {filteredProperties.length === 0 && (
+        {!isLoading && filteredProperties.length === 0 && (
           <Card className="py-12">
             <CardContent className="text-center text-muted-foreground">
               <Building2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
               <p className="text-lg">Nenhum imóvel encontrado</p>
-              <p className="text-sm mt-2">Tente ajustar os filtros de busca</p>
+              <p className="text-sm mt-2">
+                {properties.length === 0 
+                  ? "Clique em 'Novo Imóvel' para adicionar seu primeiro imóvel"
+                  : "Tente ajustar os filtros de busca"}
+              </p>
             </CardContent>
           </Card>
         )}
       </div>
+
+      <PropertyDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        property={editingProperty}
+        onSave={handleSaveProperty}
+      />
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir este imóvel? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive text-destructive-foreground">
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </DashboardLayout>
   );
 }
