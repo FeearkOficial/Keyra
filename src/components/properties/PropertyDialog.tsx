@@ -59,13 +59,6 @@ interface PropertyDialogProps {
 
 export function PropertyDialog({ open, onOpenChange, property, onSave }: PropertyDialogProps) {
   const { data: company, isLoading: isLoadingCompany } = useCompany();
-
-  useEffect(() => {
-    console.log("=== PropertyDialog mounted ===");
-    console.log("Company data:", company);
-    console.log("Is loading company:", isLoadingCompany);
-    console.log("Property data:", property);
-  }, [company, isLoadingCompany, property]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<PropertyFormData>({
@@ -112,12 +105,7 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
   }, [property, form]);
 
   const onSubmit = async (data: PropertyFormData) => {
-    console.log("=== PropertyDialog onSubmit ===");
-    console.log("Company:", company);
-    console.log("Form data:", data);
-
     if (!company) {
-      console.error("Company not found!");
       toast({
         title: "Erro",
         description: "Empresa não encontrada. Recarregue a página e tente novamente.",
@@ -138,13 +126,15 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
         ...(property && { id: property.id }),
       };
 
-      console.log("Property data to save:", propertyData);
-      
       await onSave(propertyData);
       
-      console.log("Property saved successfully!");
       form.reset();
       onOpenChange(false);
+      
+      toast({
+        title: "Sucesso!",
+        description: property ? "Imóvel atualizado com sucesso!" : "Imóvel criado com sucesso!",
+      });
     } catch (error) {
       console.error("Error saving property:", error);
       toast({

@@ -87,9 +87,9 @@ export default function Properties() {
 
   const handleSaveProperty = (data: any) => {
     if (editingProperty) {
-      updateProperty(data);
+      return updateProperty(data);
     } else {
-      createProperty(data);
+      return createProperty(data);
     }
   };
 
