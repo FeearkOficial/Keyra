@@ -30,6 +30,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useCompany } from "@/hooks/useCompany";
 import type { Tables } from "@/integrations/supabase/types";
+import { ImageUpload, PropertyImage } from "./ImageUpload";
 
 const propertySchema = z.object({
   title: z.string().min(3, "Título deve ter pelo menos 3 caracteres"),
@@ -46,6 +47,12 @@ const propertySchema = z.object({
   bathrooms: z.number().min(0).optional(),
   area_sqm: z.number().min(0).optional(),
   parking_spaces: z.number().min(0).optional(),
+  images: z.array(z.object({
+    url: z.string(),
+    path: z.string(),
+    isCover: z.boolean(),
+    order: z.number(),
+  })).max(15, "Máximo de 15 fotos permitido").optional(),
 });
 
 type PropertyFormData = z.infer<typeof propertySchema>;
@@ -78,6 +85,7 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
       bathrooms: 0,
       area_sqm: 0,
       parking_spaces: 0,
+      images: [],
     },
   });
 
@@ -98,6 +106,7 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
         bathrooms: property.bathrooms || 0,
         area_sqm: Number(property.area_sqm) || 0,
         parking_spaces: property.parking_spaces || 0,
+        images: (property.images as unknown as PropertyImage[]) || [],
       });
     } else {
       form.reset();
@@ -123,6 +132,7 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
         rental_price_cents: data.rental_price_cents 
           ? Math.round(data.rental_price_cents) 
           : null,
+        images: data.images || [],
         ...(property && { id: property.id }),
       };
 
@@ -409,6 +419,24 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
                       placeholder="Descreva as características do imóvel..."
                       {...field}
                       rows={3}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="images"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <ImageUpload
+                      images={(field.value as PropertyImage[]) || []}
+                      onChange={(images: PropertyImage[]) => field.onChange(images)}
+                      companyId={company?.id || ""}
+                      propertyId={property?.id}
                     />
                   </FormControl>
                   <FormMessage />

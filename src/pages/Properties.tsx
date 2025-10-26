@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Plus, Search, MapPin, Bed, Bath, Square, Building2, Pencil, Trash2 } from "lucide-react";
 import propertyPlaceholder from "@/assets/property-placeholder.jpg";
+import type { PropertyImage } from "@/components/properties/ImageUpload";
+import { Camera } from "lucide-react";
 import { useProperties } from "@/hooks/useProperties";
 import { useCompany } from "@/hooks/useCompany";
 import { PropertyDialog } from "@/components/properties/PropertyDialog";
@@ -225,10 +227,20 @@ export default function Properties() {
             <Card key={property.id} className="overflow-hidden hover:shadow-lg transition-smooth">
               <div className="relative h-48 overflow-hidden">
                 <img
-                  src={propertyPlaceholder}
+                  src={
+                    property.images && Array.isArray(property.images) && property.images.length > 0
+                      ? (property.images as unknown as PropertyImage[]).find(img => img.isCover)?.url || (property.images as unknown as PropertyImage[])[0]?.url || propertyPlaceholder
+                      : propertyPlaceholder
+                  }
                   alt={property.title}
                   className="w-full h-full object-cover transition-smooth hover:scale-110"
                 />
+                {property.images && Array.isArray(property.images) && property.images.length > 0 && (
+                  <Badge className="absolute top-4 left-4 bg-background/80 backdrop-blur-sm">
+                    <Camera className="h-3 w-3 mr-1" />
+                    {property.images.length}
+                  </Badge>
+                )}
                 <Badge className={`absolute top-4 right-4 ${statusColors[property.status as keyof typeof statusColors]}`}>
                   {property.status}
                 </Badge>

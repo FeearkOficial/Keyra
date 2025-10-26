@@ -65,6 +65,24 @@ export function useProperties() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
+      // First, get the property to access its images
+      const { data: property } = await supabase
+        .from("properties")
+        .select("images")
+        .eq("id", id)
+        .single();
+
+      // Delete images from storage if they exist
+      if (property?.images && Array.isArray(property.images)) {
+        const imagePaths = property.images.map((img: any) => img.path);
+        if (imagePaths.length > 0) {
+          await supabase.storage
+            .from("property-images")
+            .remove(imagePaths);
+        }
+      }
+
+      // Delete the property
       const { error } = await supabase
         .from("properties")
         .delete()
