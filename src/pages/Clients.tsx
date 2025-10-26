@@ -4,35 +4,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Search, Mail, Phone, User } from "lucide-react";
+import { Plus, Search, Mail, Phone, User, Pencil } from "lucide-react";
 import { useClients } from "@/hooks/useClients";
 import { useCompany } from "@/hooks/useCompany";
 import { useAuth } from "@/contexts/AuthContext";
+import { ClientDialog } from "@/components/clients/ClientDialog";
 
 export default function Clients() {
-  const { clients, createClient, isLoading } = useClients();
+  const { clients, createClient, updateClient, isLoading } = useClients();
   const { data: company } = useCompany();
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
-  const [open, setOpen] = useState(false);
-  
-  const [formData, setFormData] = useState({
-    full_name: "",
-    email: "",
-    phone: "",
-    cpf_cnpj: "",
-    client_type: "buyer",
-    address: "",
-    city: "",
-    state: "",
-    notes: "",
-  });
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingClient, setEditingClient] = useState<any>(null);
 
   const filteredClients = clients.filter((client) => {
     const matchesSearch =
@@ -43,28 +30,30 @@ export default function Clients() {
     return matchesSearch && matchesType;
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (data: any) => {
     if (!company?.id || !user?.id) return;
-    
-    createClient({
-      ...formData,
+
+    const clientData = {
+      ...data,
       company_id: company.id,
       created_by: user.id,
-    });
-    
-    setOpen(false);
-    setFormData({
-      full_name: "",
-      email: "",
-      phone: "",
-      cpf_cnpj: "",
-      client_type: "buyer",
-      address: "",
-      city: "",
-      state: "",
-      notes: "",
-    });
+    };
+
+    if (editingClient) {
+      updateClient({ id: editingClient.id, ...clientData });
+    } else {
+      createClient(clientData);
+    }
+  };
+
+  const handleNewClient = () => {
+    setEditingClient(null);
+    setDialogOpen(true);
+  };
+
+  const handleEditClient = (client: any) => {
+    setEditingClient(client);
+    setDialogOpen(true);
   };
 
   const clientTypeLabels: Record<string, string> = {
@@ -82,106 +71,10 @@ export default function Clients() {
             <h1 className="text-3xl font-bold">Clientes</h1>
             <p className="text-muted-foreground">Gerencie seus clientes</p>
           </div>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Novo Cliente
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Adicionar Novo Cliente</DialogTitle>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="full_name">Nome Completo *</Label>
-                    <Input
-                      id="full_name"
-                      value={formData.full_name}
-                      onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="client_type">Tipo de Cliente *</Label>
-                    <Select
-                      value={formData.client_type}
-                      onValueChange={(value) => setFormData({ ...formData, client_type: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="buyer">Comprador</SelectItem>
-                        <SelectItem value="seller">Vendedor</SelectItem>
-                        <SelectItem value="tenant">Inquilino</SelectItem>
-                        <SelectItem value="landlord">Proprietário</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">E-mail</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Telefone *</Label>
-                    <Input
-                      id="phone"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="cpf_cnpj">CPF/CNPJ</Label>
-                    <Input
-                      id="cpf_cnpj"
-                      value={formData.cpf_cnpj}
-                      onChange={(e) => setFormData({ ...formData, cpf_cnpj: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="city">Cidade</Label>
-                    <Input
-                      id="city"
-                      value={formData.city}
-                      onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="address">Endereço</Label>
-                    <Input
-                      id="address"
-                      value={formData.address}
-                      onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="notes">Observações</Label>
-                    <Textarea
-                      id="notes"
-                      value={formData.notes}
-                      onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                      rows={3}
-                    />
-                  </div>
-                </div>
-                <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                    Cancelar
-                  </Button>
-                  <Button type="submit">Criar Cliente</Button>
-                </div>
-              </form>
-            </DialogContent>
-          </Dialog>
+          <Button onClick={handleNewClient}>
+            <Plus className="mr-2 h-4 w-4" />
+            Novo Cliente
+          </Button>
         </div>
 
         <Card>
@@ -235,6 +128,7 @@ export default function Clients() {
                     <TableHead>Contato</TableHead>
                     <TableHead>Cidade</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead className="w-[80px]">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -271,6 +165,15 @@ export default function Clients() {
                           {client.status === "active" ? "Ativo" : "Inativo"}
                         </Badge>
                       </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleEditClient(client)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -278,6 +181,13 @@ export default function Clients() {
             )}
           </CardContent>
         </Card>
+
+        <ClientDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          client={editingClient}
+          onSubmit={handleSubmit}
+        />
       </div>
     </DashboardLayout>
   );
