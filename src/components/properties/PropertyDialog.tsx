@@ -96,20 +96,36 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
         type: property.type,
         status: property.status,
         price_cents: property.price_cents,
-        rental_price_cents: property.rental_price_cents || 0,
+        rental_price_cents: property.rental_price_cents || undefined,
         address: property.address,
         city: property.city,
         state: property.state,
         zip_code: property.zip_code || "",
         description: property.description || "",
-        bedrooms: property.bedrooms || 0,
-        bathrooms: property.bathrooms || 0,
-        area_sqm: Number(property.area_sqm) || 0,
-        parking_spaces: property.parking_spaces || 0,
+        bedrooms: property.bedrooms || undefined,
+        bathrooms: property.bathrooms || undefined,
+        area_sqm: Number(property.area_sqm) || undefined,
+        parking_spaces: property.parking_spaces || undefined,
         images: (property.images as unknown as PropertyImage[]) || [],
       });
     } else {
-      form.reset();
+      form.reset({
+        title: "",
+        type: "",
+        status: "",
+        price_cents: 0,
+        rental_price_cents: undefined,
+        address: "",
+        city: "",
+        state: "",
+        zip_code: "",
+        description: "",
+        bedrooms: undefined,
+        bathrooms: undefined,
+        area_sqm: undefined,
+        parking_spaces: undefined,
+        images: [],
+      });
     }
   }, [property, form]);
 
