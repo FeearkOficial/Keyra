@@ -33,38 +33,50 @@ export default function Onboarding() {
       
       const validated = onboardingSchema.parse(formData);
 
-      // Create company
+      // Create or get company
       const { data: company, error: companyError } = await supabase
         .from("companies")
-        .insert({
-          name: validated.companyName,
+        .upsert({
           owner_user_id: user.id,
+          name: validated.companyName,
+        }, {
+          onConflict: 'owner_user_id',
+          ignoreDuplicates: false
         })
         .select()
         .single();
 
       if (companyError) throw companyError;
 
-      // Create profile
+      // Create or update profile
       const { error: profileError } = await supabase
         .from("profiles")
-        .insert({
+        .upsert({
           user_id: user.id,
           full_name: validated.fullName,
           company_id: company.id,
+        }, {
+          onConflict: 'user_id',
+          ignoreDuplicates: false
         });
 
       if (profileError) throw profileError;
 
-      // Assign company_admin role (using service role via edge function would be better)
+      // Assign company_admin role (ignore if already exists)
       const { error: roleError } = await supabase
         .from("user_roles")
-        .insert({
+        .upsert({
           user_id: user.id,
           role: "company_admin",
+        }, {
+          onConflict: 'user_id,role',
+          ignoreDuplicates: true
         });
 
-      if (roleError) throw roleError;
+      // Only throw if it's not a duplicate error
+      if (roleError && !roleError.message.includes("duplicate")) {
+        throw roleError;
+      }
 
       toast.success("Conta configurada com sucesso!");
       navigate("/dashboard");

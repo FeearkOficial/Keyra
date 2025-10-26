@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -24,6 +25,7 @@ import {
 import { Plus, Search, MapPin, Bed, Bath, Square, Building2, Pencil, Trash2 } from "lucide-react";
 import propertyPlaceholder from "@/assets/property-placeholder.jpg";
 import { useProperties } from "@/hooks/useProperties";
+import { useCompany } from "@/hooks/useCompany";
 import { PropertyDialog } from "@/components/properties/PropertyDialog";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -34,6 +36,8 @@ const statusColors = {
 };
 
 export default function Properties() {
+  const navigate = useNavigate();
+  const { data: company, isLoading: isLoadingCompany } = useCompany();
   const { properties, isLoading, createProperty, updateProperty, deleteProperty } = useProperties();
   const [searchTerm, setSearchTerm] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
@@ -42,6 +46,26 @@ export default function Properties() {
   const [editingProperty, setEditingProperty] = useState<Tables<"properties"> | undefined>();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [propertyToDelete, setPropertyToDelete] = useState<string | null>(null);
+
+  // Show empty state if no company
+  if (!isLoadingCompany && !company) {
+    return (
+      <DashboardLayout>
+        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6">
+          <Building2 className="h-24 w-24 text-muted-foreground/50" />
+          <div className="text-center space-y-2">
+            <h2 className="text-2xl font-bold">Configure sua Imobiliária</h2>
+            <p className="text-muted-foreground max-w-md">
+              Para começar a gerenciar imóveis, você precisa configurar sua imobiliária primeiro.
+            </p>
+          </div>
+          <Button onClick={() => navigate("/onboarding")} className="gradient-primary">
+            Configurar Imobiliária
+          </Button>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   const filteredProperties = properties.filter((property) => {
     const matchesSearch = property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -93,7 +117,11 @@ export default function Properties() {
               Gerencie seu portfólio de imóveis
             </p>
           </div>
-          <Button className="gradient-primary shadow-primary" onClick={handleNewProperty}>
+          <Button 
+            className="gradient-primary shadow-primary" 
+            onClick={handleNewProperty}
+            disabled={isLoadingCompany || !company}
+          >
             <Plus className="mr-2 h-4 w-4" />
             Novo Imóvel
           </Button>

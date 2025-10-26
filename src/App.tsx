@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { CompanyGate } from "@/components/CompanyGate";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
@@ -31,14 +32,14 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
-            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-            <Route path="/properties" element={<ProtectedRoute><Properties /></ProtectedRoute>} />
-            <Route path="/clients" element={<ProtectedRoute><Clients /></ProtectedRoute>} />
-            <Route path="/contracts" element={<ProtectedRoute><Contracts /></ProtectedRoute>} />
-            <Route path="/financial" element={<ProtectedRoute><Financial /></ProtectedRoute>} />
-            <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
-            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-            <Route path="/plans" element={<ProtectedRoute><Plans /></ProtectedRoute>} />
+            <Route path="/dashboard" element={<ProtectedRoute><CompanyGate><Dashboard /></CompanyGate></ProtectedRoute>} />
+            <Route path="/properties" element={<ProtectedRoute><CompanyGate><Properties /></CompanyGate></ProtectedRoute>} />
+            <Route path="/clients" element={<ProtectedRoute><CompanyGate><Clients /></CompanyGate></ProtectedRoute>} />
+            <Route path="/contracts" element={<ProtectedRoute><CompanyGate><Contracts /></CompanyGate></ProtectedRoute>} />
+            <Route path="/financial" element={<ProtectedRoute><CompanyGate><Financial /></CompanyGate></ProtectedRoute>} />
+            <Route path="/reports" element={<ProtectedRoute><CompanyGate><Reports /></CompanyGate></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><CompanyGate><Settings /></CompanyGate></ProtectedRoute>} />
+            <Route path="/plans" element={<ProtectedRoute><CompanyGate><Plans /></CompanyGate></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

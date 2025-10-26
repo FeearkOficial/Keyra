@@ -7,6 +7,8 @@ export function useCompany() {
 
   return useQuery({
     queryKey: ["company", user?.id],
+    retry: 0,
+    staleTime: 1000 * 60 * 5, // 5 minutes
     queryFn: async () => {
       if (!user) throw new Error("User not authenticated");
 
@@ -14,7 +16,7 @@ export function useCompany() {
         .from("profiles")
         .select("company_id")
         .eq("user_id", user.id)
-        .single();
+        .maybeSingle();
 
       if (!profile?.company_id) return null;
 
