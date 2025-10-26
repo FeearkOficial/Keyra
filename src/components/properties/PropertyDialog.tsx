@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { toast } from "@/hooks/use-toast";
 import {
   Dialog,
   DialogContent,
@@ -57,7 +58,14 @@ interface PropertyDialogProps {
 }
 
 export function PropertyDialog({ open, onOpenChange, property, onSave }: PropertyDialogProps) {
-  const { data: company } = useCompany();
+  const { data: company, isLoading: isLoadingCompany } = useCompany();
+
+  useEffect(() => {
+    console.log("=== PropertyDialog mounted ===");
+    console.log("Company data:", company);
+    console.log("Is loading company:", isLoadingCompany);
+    console.log("Property data:", property);
+  }, [company, isLoadingCompany, property]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<PropertyFormData>({
@@ -104,19 +112,46 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
   }, [property, form]);
 
   const onSubmit = async (data: PropertyFormData) => {
-    if (!company) return;
+    console.log("=== PropertyDialog onSubmit ===");
+    console.log("Company:", company);
+    console.log("Form data:", data);
+
+    if (!company) {
+      console.error("Company not found!");
+      toast({
+        title: "Erro",
+        description: "Empresa não encontrada. Recarregue a página e tente novamente.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setIsSubmitting(true);
     try {
       const propertyData = {
         ...data,
         company_id: company.id,
+        price_cents: Math.round(data.price_cents),
+        rental_price_cents: data.rental_price_cents 
+          ? Math.round(data.rental_price_cents) 
+          : null,
         ...(property && { id: property.id }),
       };
 
-      onSave(propertyData);
+      console.log("Property data to save:", propertyData);
+      
+      await onSave(propertyData);
+      
+      console.log("Property saved successfully!");
       form.reset();
       onOpenChange(false);
+    } catch (error) {
+      console.error("Error saving property:", error);
+      toast({
+        title: "Erro ao salvar imóvel",
+        description: error instanceof Error ? error.message : "Ocorreu um erro desconhecido",
+        variant: "destructive",
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -400,8 +435,16 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
               >
                 Cancelar
               </Button>
-              <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
-                {isSubmitting ? "Salvando..." : property ? "Atualizar" : "Criar"}
+              <Button 
+                type="submit" 
+                className="gradient-primary" 
+                disabled={isSubmitting || isLoadingCompany || !company}
+              >
+                {isSubmitting 
+                  ? "Salvando..." 
+                  : isLoadingCompany 
+                    ? "Carregando..." 
+                    : property ? "Atualizar" : "Criar"}
               </Button>
             </div>
           </form>

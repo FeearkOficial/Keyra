@@ -84,8 +84,8 @@ export function useProperties() {
   return {
     properties: query.data ?? [],
     isLoading: query.isLoading,
-    createProperty: createMutation.mutate,
-    updateProperty: updateMutation.mutate,
-    deleteProperty: deleteMutation.mutate,
+    createProperty: (data: TablesInsert<"properties">) => createMutation.mutateAsync(data),
+    updateProperty: (data: TablesUpdate<"properties"> & { id: string }) => updateMutation.mutateAsync(data),
+    deleteProperty: (id: string) => deleteMutation.mutateAsync(id),
   };
 }
