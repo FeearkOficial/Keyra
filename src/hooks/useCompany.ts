@@ -18,16 +18,39 @@ export function useCompany() {
         .eq("user_id", user.id)
         .maybeSingle();
 
-      if (!profile?.company_id) return null;
+      // If profile has company, return it
+      if (profile?.company_id) {
+        const { data, error } = await supabase
+          .from("companies")
+          .select("*")
+          .eq("id", profile.company_id)
+          .single();
+        if (error) throw error;
+        return data;
+      }
 
-      const { data, error } = await supabase
+      // Fallback: if no company_id on profile, try to find a company owned by this user
+      const { data: ownedCompany, error: ownedCompanyError } = await supabase
         .from("companies")
         .select("*")
-        .eq("id", profile.company_id)
-        .single();
+        .eq("owner_user_id", user.id)
+        .maybeSingle();
 
-      if (error) throw error;
-      return data;
+      if (ownedCompanyError) throw ownedCompanyError;
+
+      // If found, persist the link on profile and return it
+      if (ownedCompany) {
+        await supabase
+          .from("profiles")
+          .upsert(
+            { user_id: user.id, company_id: ownedCompany.id },
+            { onConflict: "user_id" }
+          );
+        return ownedCompany;
+      }
+
+      // No company found -> onboarding
+      return null;
     },
     enabled: !!user,
   });
