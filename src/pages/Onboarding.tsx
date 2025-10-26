@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,7 @@ const onboardingSchema = z.object({
 export default function Onboarding() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     companyName: "",
@@ -34,7 +36,7 @@ export default function Onboarding() {
       const validated = onboardingSchema.parse(formData);
 
       // Create or get company
-      const { data: company, error: companyError } = await supabase
+      let { data: company, error: companyError } = await supabase
         .from("companies")
         .upsert({
           owner_user_id: user.id,
@@ -46,7 +48,20 @@ export default function Onboarding() {
         .select()
         .single();
 
+      // If RLS prevented the select, fetch by owner_user_id directly
+      if (!company && !companyError) {
+        const { data: existingCompany, error: fetchError } = await supabase
+          .from("companies")
+          .select("*")
+          .eq("owner_user_id", user.id)
+          .single();
+        
+        if (fetchError) throw fetchError;
+        company = existingCompany;
+      }
+
       if (companyError) throw companyError;
+      if (!company) throw new Error("Falha ao criar empresa");
 
       // Create or update profile
       const { error: profileError } = await supabase
@@ -77,6 +92,9 @@ export default function Onboarding() {
       if (roleError && !roleError.message.includes("duplicate")) {
         throw roleError;
       }
+
+      // Invalidate company cache to force CompanyGate to refetch
+      queryClient.invalidateQueries({ queryKey: ["company", user.id] });
 
       toast.success("Conta configurada com sucesso!");
       navigate("/dashboard");
