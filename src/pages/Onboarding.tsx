@@ -35,32 +35,42 @@ export default function Onboarding() {
       
       const validated = onboardingSchema.parse(formData);
 
-      // Create or get company
-      let { data: company, error: companyError } = await supabase
+      // Find or create company
+      let company = null;
+      
+      // First, try to find existing company
+      const { data: existingCompany } = await supabase
         .from("companies")
-        .upsert({
-          owner_user_id: user.id,
-          name: validated.companyName,
-        }, {
-          onConflict: 'owner_user_id',
-          ignoreDuplicates: false
-        })
-        .select()
-        .single();
+        .select("*")
+        .eq("owner_user_id", user.id)
+        .maybeSingle();
 
-      // If RLS prevented the select, fetch by owner_user_id directly
-      if (!company && !companyError) {
-        const { data: existingCompany, error: fetchError } = await supabase
+      if (existingCompany) {
+        // Company exists, update name if provided
+        const { data: updatedCompany, error: updateError } = await supabase
           .from("companies")
-          .select("*")
-          .eq("owner_user_id", user.id)
+          .update({ name: validated.companyName })
+          .eq("id", existingCompany.id)
+          .select()
           .single();
         
-        if (fetchError) throw fetchError;
-        company = existingCompany;
+        if (updateError) throw updateError;
+        company = updatedCompany;
+      } else {
+        // Create new company
+        const { data: newCompany, error: createError } = await supabase
+          .from("companies")
+          .insert({
+            owner_user_id: user.id,
+            name: validated.companyName,
+          })
+          .select()
+          .single();
+        
+        if (createError) throw createError;
+        company = newCompany;
       }
 
-      if (companyError) throw companyError;
       if (!company) throw new Error("Falha ao criar empresa");
 
       // Create or update profile
@@ -77,20 +87,23 @@ export default function Onboarding() {
 
       if (profileError) throw profileError;
 
-      // Assign company_admin role (ignore if already exists)
-      const { error: roleError } = await supabase
+      // Assign company_admin role (check if exists first)
+      const { data: existingRole } = await supabase
         .from("user_roles")
-        .upsert({
-          user_id: user.id,
-          role: "company_admin",
-        }, {
-          onConflict: 'user_id,role',
-          ignoreDuplicates: true
-        });
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("role", "company_admin")
+        .maybeSingle();
 
-      // Only throw if it's not a duplicate error
-      if (roleError && !roleError.message.includes("duplicate")) {
-        throw roleError;
+      if (!existingRole) {
+        const { error: roleError } = await supabase
+          .from("user_roles")
+          .insert({
+            user_id: user.id,
+            role: "company_admin",
+          });
+
+        if (roleError) throw roleError;
       }
 
       // Invalidate company cache to force CompanyGate to refetch
