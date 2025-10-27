@@ -10,6 +10,7 @@ export interface TeamMember {
   role: string;
   avatar_url?: string;
   created_at: string;
+  is_active: boolean;
 }
 
 export function useTeamMembers() {
@@ -103,10 +104,32 @@ export function useTeamMembers() {
     },
   });
 
+  const toggleUserStatus = useMutation({
+    mutationFn: async ({ userId, isActive }: { userId: string; isActive: boolean }) => {
+      const { data, error } = await (supabase as any)
+        .rpc("toggle_user_status", { 
+          _user_id: userId, 
+          _is_active: isActive 
+        });
+
+      if (error) throw error;
+      if (!data.success) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["team-members"] });
+      toast.success(variables.isActive ? "Usuário reativado com sucesso!" : "Usuário inativado com sucesso!");
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Erro ao alterar status do usuário");
+    },
+  });
+
   return {
     ...query,
     createUser,
     updateUser,
     removeUser,
+    toggleUserStatus,
   };
 }

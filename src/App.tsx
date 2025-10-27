@@ -7,6 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { CompanyGate } from "@/components/CompanyGate";
 import { SubscriptionGuard } from "@/components/SubscriptionGuard";
+import { InactiveUserGuard } from "@/components/InactiveUserGuard";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
@@ -45,14 +46,14 @@ const App = () => (
             <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
             <Route path="/plans" element={<ProtectedRoute><CompanyGate><Plans /></CompanyGate></ProtectedRoute>} />
             <Route path="/payment-success" element={<ProtectedRoute><CompanyGate><PaymentSuccess /></CompanyGate></ProtectedRoute>} />
-            <Route path="/dashboard" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Dashboard /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
-            <Route path="/properties" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Properties /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
-            <Route path="/clients" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Clients /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
-            <Route path="/contracts" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Contracts /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
-            <Route path="/financial" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Financial /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
-            <Route path="/reports" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Reports /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
-            <Route path="/team" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><TeamManagement /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
-            <Route path="/settings" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Settings /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
+            <Route path="/dashboard" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Dashboard /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
+            <Route path="/properties" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Properties /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
+            <Route path="/clients" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Clients /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
+            <Route path="/contracts" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Contracts /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
+            <Route path="/financial" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Financial /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
+            <Route path="/reports" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Reports /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
+            <Route path="/team" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><TeamManagement /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Settings /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

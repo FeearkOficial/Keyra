@@ -390,6 +390,7 @@ export type Database = {
           created_at: string
           dismissal_date: string | null
           full_name: string | null
+          is_active: boolean
           phone: string | null
           role: string | null
           updated_at: string
@@ -402,6 +403,7 @@ export type Database = {
           created_at?: string
           dismissal_date?: string | null
           full_name?: string | null
+          is_active?: boolean
           phone?: string | null
           role?: string | null
           updated_at?: string
@@ -414,6 +416,7 @@ export type Database = {
           created_at?: string
           dismissal_date?: string | null
           full_name?: string | null
+          is_active?: boolean
           phone?: string | null
           role?: string | null
           updated_at?: string
@@ -653,6 +656,18 @@ export type Database = {
           plan_name: string
         }[]
       }
+      get_team_members: {
+        Args: { _company_id: string }
+        Returns: {
+          avatar_url: string
+          created_at: string
+          email: string
+          full_name: string
+          is_active: boolean
+          role: string
+          user_id: string
+        }[]
+      }
       get_user_company_id: { Args: { _user_id: string }; Returns: string }
       get_user_permissions: {
         Args: { _module: string; _user_id: string }
@@ -668,6 +683,10 @@ export type Database = {
       is_subscription_active: {
         Args: { _company_id: string }
         Returns: boolean
+      }
+      toggle_user_status: {
+        Args: { _is_active: boolean; _user_id: string }
+        Returns: Json
       }
     }
     Enums: {

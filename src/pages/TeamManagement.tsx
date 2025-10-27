@@ -14,6 +14,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -28,9 +29,8 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export default function TeamManagement() {
-  const { data: members, isLoading } = useTeamMembers();
+  const { data: members, isLoading, removeUser, toggleUserStatus } = useTeamMembers();
   const { data: limits } = usePlanLimits();
-  const { removeUser } = useTeamMembers();
   const [showInviteDialog, setShowInviteDialog] = useState(false);
   const [showLimitDialog, setShowLimitDialog] = useState(false);
   const [userToRemove, setUserToRemove] = useState<string | null>(null);
@@ -53,6 +53,13 @@ export default function TeamManagement() {
       await removeUser.mutateAsync(userToRemove);
       setUserToRemove(null);
     }
+  };
+
+  const handleToggleStatus = async (member: TeamMember) => {
+    await toggleUserStatus.mutateAsync({
+      userId: member.user_id,
+      isActive: !member.is_active,
+    });
   };
 
   return (
@@ -90,7 +97,9 @@ export default function TeamManagement() {
                 {members.map((member) => (
                   <div
                     key={member.user_id}
-                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors"
+                    className={`flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors ${
+                      !member.is_active ? 'opacity-50' : ''
+                    }`}
                   >
                     <div className="flex items-center gap-4">
                       <Avatar>
@@ -100,7 +109,14 @@ export default function TeamManagement() {
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <p className="font-medium">{member.full_name || "Sem nome"}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium">{member.full_name || "Sem nome"}</p>
+                          {!member.is_active && (
+                            <Badge variant="destructive" className="text-xs">
+                              Inativo
+                            </Badge>
+                          )}
+                        </div>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                           <Mail className="h-3 w-3" />
                           {member.email}
@@ -122,10 +138,17 @@ export default function TeamManagement() {
                             Editar Perfil
                           </DropdownMenuItem>
                           <DropdownMenuItem
+                            onClick={() => handleToggleStatus(member)}
+                            disabled={toggleUserStatus.isPending}
+                          >
+                            {member.is_active ? 'Inativar Usuário' : 'Reativar Usuário'}
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
                             className="text-destructive"
                             onClick={() => setUserToRemove(member.user_id)}
                           >
-                            Remover da Equipe
+                            Remover Permanentemente
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -163,9 +186,10 @@ export default function TeamManagement() {
         <AlertDialog open={!!userToRemove} onOpenChange={(open) => !open && setUserToRemove(null)}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Remover Usuário</AlertDialogTitle>
+              <AlertDialogTitle>Remover Usuário Permanentemente</AlertDialogTitle>
               <AlertDialogDescription>
-                Tem certeza que deseja remover este usuário da equipe? Esta ação não pode ser desfeita.
+                Tem certeza que deseja remover permanentemente este usuário? Esta ação não pode ser desfeita. 
+                Se você deseja apenas impedir o acesso temporariamente, use a opção "Inativar Usuário".
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
