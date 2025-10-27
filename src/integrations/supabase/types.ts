@@ -393,6 +393,7 @@ export type Database = {
           is_active: boolean
           phone: string | null
           role: string | null
+          role_id: string | null
           updated_at: string
           user_id: string
         }
@@ -406,6 +407,7 @@ export type Database = {
           is_active?: boolean
           phone?: string | null
           role?: string | null
+          role_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -419,6 +421,7 @@ export type Database = {
           is_active?: boolean
           phone?: string | null
           role?: string | null
+          role_id?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -428,6 +431,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
             referencedColumns: ["id"]
           },
         ]
@@ -502,6 +512,79 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "properties_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      role_permissions: {
+        Row: {
+          created_at: string
+          id: string
+          module: string
+          permissions: Json
+          role_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          module: string
+          permissions?: Json
+          role_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          module?: string
+          permissions?: Json
+          role_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_permissions_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      roles: {
+        Row: {
+          company_id: string
+          created_at: string
+          description: string | null
+          id: string
+          is_system_role: boolean | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_system_role?: boolean | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_system_role?: boolean | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roles_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
@@ -645,7 +728,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assign_role_to_user: {
+        Args: { _role_id: string; _user_id: string }
+        Returns: undefined
+      }
       check_user_limit: { Args: { _company_id: string }; Returns: boolean }
+      create_custom_role: {
+        Args: { _company_id: string; _description: string; _name: string }
+        Returns: string
+      }
+      get_company_roles: {
+        Args: { _company_id: string }
+        Returns: {
+          created_at: string
+          description: string
+          id: string
+          is_system_role: boolean
+          name: string
+          user_count: number
+        }[]
+      }
       get_current_plan_limits: {
         Args: { _company_id: string }
         Returns: {
@@ -669,6 +771,10 @@ export type Database = {
         }[]
       }
       get_user_company_id: { Args: { _user_id: string }; Returns: string }
+      get_user_effective_permissions: {
+        Args: { _module: string; _user_id: string }
+        Returns: Json
+      }
       get_user_permissions: {
         Args: { _module: string; _user_id: string }
         Returns: Json
@@ -687,6 +793,10 @@ export type Database = {
       toggle_user_status: {
         Args: { _is_active: boolean; _user_id: string }
         Returns: Json
+      }
+      update_role_permissions: {
+        Args: { _module: string; _permissions: Json; _role_id: string }
+        Returns: undefined
       }
     }
     Enums: {

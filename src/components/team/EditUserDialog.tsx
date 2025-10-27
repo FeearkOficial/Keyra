@@ -5,13 +5,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTeamMembers, TeamMember } from "@/hooks/useTeamMembers";
-import { TEAM_PROFILES } from "@/lib/team-profiles";
+import { useRoles } from "@/hooks/useRoles";
 import { z } from "zod";
 
 const updateUserSchema = z.object({
   fullName: z.string().min(2, "Nome muito curto"),
   password: z.string().min(8, "Senha deve ter no mínimo 8 caracteres").optional().or(z.literal("")),
-  role: z.string(),
+  roleId: z.string().min(1, "Cargo é obrigatório"),
   admissionDate: z.string().optional(),
   dismissalDate: z.string().optional(),
 });
@@ -26,10 +26,11 @@ export function EditUserDialog({
   user: TeamMember | null;
 }) {
   const { updateUser } = useTeamMembers();
+  const { data: roles = [] } = useRoles();
   const [formData, setFormData] = useState({
     fullName: "",
     password: "",
-    role: "Corretor",
+    roleId: "",
     admissionDate: "",
     dismissalDate: "",
   });
@@ -40,7 +41,7 @@ export function EditUserDialog({
       setFormData({
         fullName: user.full_name,
         password: "",
-        role: user.role,
+        roleId: user.role_id || "",
         admissionDate: "",
         dismissalDate: "",
       });
@@ -56,13 +57,10 @@ export function EditUserDialog({
     try {
       updateUserSchema.parse(formData);
       
-      const selectedProfile = TEAM_PROFILES[formData.role as keyof typeof TEAM_PROFILES];
-      
       const updateData: any = {
         userId: user.user_id,
         fullName: formData.fullName,
-        role: formData.role,
-        permissions: selectedProfile.permissions,
+        roleId: formData.roleId,
         admissionDate: formData.admissionDate || undefined,
         dismissalDate: formData.dismissalDate || undefined,
       };
@@ -78,7 +76,7 @@ export function EditUserDialog({
       setFormData({ 
         fullName: "",
         password: "",
-        role: "Corretor",
+        roleId: "",
         admissionDate: "",
         dismissalDate: "",
       });
@@ -161,24 +159,26 @@ export function EditUserDialog({
             </div>
           </div>
           <div>
-            <Label>Perfil</Label>
+            <Label>Cargo</Label>
             <Select
-              value={formData.role}
+              value={formData.roleId}
               onValueChange={(value) =>
-                setFormData({ ...formData, role: value })
+                setFormData({ ...formData, roleId: value })
               }
             >
               <SelectTrigger>
-                <SelectValue />
+                <SelectValue placeholder="Selecione o cargo" />
               </SelectTrigger>
               <SelectContent>
-                {Object.entries(TEAM_PROFILES).map(([name, profile]) => (
-                  <SelectItem key={name} value={name}>
+                {roles.map((role) => (
+                  <SelectItem key={role.id} value={role.id}>
                     <div className="flex flex-col">
-                      <span>{name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {profile.description}
-                      </span>
+                      <span>{role.name} {role.is_system_role && "(Sistema)"}</span>
+                      {role.description && (
+                        <span className="text-xs text-muted-foreground">
+                          {role.description}
+                        </span>
+                      )}
                     </div>
                   </SelectItem>
                 ))}

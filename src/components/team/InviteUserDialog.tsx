@@ -5,14 +5,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTeamMembers } from "@/hooks/useTeamMembers";
-import { TEAM_PROFILES } from "@/lib/team-profiles";
+import { useRoles } from "@/hooks/useRoles";
 import { z } from "zod";
 
 const createUserSchema = z.object({
   email: z.string().email("E-mail inválido"),
   password: z.string().min(8, "Senha deve ter no mínimo 8 caracteres"),
   fullName: z.string().min(2, "Nome muito curto"),
-  role: z.string(),
+  roleId: z.string().min(1, "Cargo é obrigatório"),
   admissionDate: z.string().optional(),
   dismissalDate: z.string().optional(),
 });
@@ -22,11 +22,12 @@ export function InviteUserDialog({ open, onOpenChange }: {
   onOpenChange: (open: boolean) => void;
 }) {
   const { createUser } = useTeamMembers();
+  const { data: roles = [] } = useRoles();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
     fullName: "",
-    role: "Corretor",
+    roleId: "",
     admissionDate: "",
     dismissalDate: "",
   });
@@ -39,11 +40,8 @@ export function InviteUserDialog({ open, onOpenChange }: {
     try {
       createUserSchema.parse(formData);
       
-      const selectedProfile = TEAM_PROFILES[formData.role as keyof typeof TEAM_PROFILES];
-      
       await createUser.mutateAsync({
         ...formData,
-        permissions: selectedProfile.permissions,
       });
       
       onOpenChange(false);
@@ -51,7 +49,7 @@ export function InviteUserDialog({ open, onOpenChange }: {
         email: "", 
         password: "",
         fullName: "", 
-        role: "Corretor",
+        roleId: "",
         admissionDate: "",
         dismissalDate: "",
       });
@@ -133,24 +131,26 @@ export function InviteUserDialog({ open, onOpenChange }: {
             </div>
           </div>
           <div>
-            <Label>Perfil</Label>
+            <Label>Cargo</Label>
             <Select
-              value={formData.role}
+              value={formData.roleId}
               onValueChange={(value) =>
-                setFormData({ ...formData, role: value })
+                setFormData({ ...formData, roleId: value })
               }
             >
               <SelectTrigger>
-                <SelectValue />
+                <SelectValue placeholder="Selecione o cargo" />
               </SelectTrigger>
               <SelectContent>
-                {Object.entries(TEAM_PROFILES).map(([name, profile]) => (
-                  <SelectItem key={name} value={name}>
+                {roles.map((role) => (
+                  <SelectItem key={role.id} value={role.id}>
                     <div className="flex flex-col">
-                      <span>{name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {profile.description}
-                      </span>
+                      <span>{role.name} {role.is_system_role && "(Sistema)"}</span>
+                      {role.description && (
+                        <span className="text-xs text-muted-foreground">
+                          {role.description}
+                        </span>
+                      )}
                     </div>
                   </SelectItem>
                 ))}

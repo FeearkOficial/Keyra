@@ -26,14 +26,16 @@ export function usePermissions(module: ModuleName) {
     queryFn: async () => {
       if (!user) return [];
 
-      // @ts-ignore - Nova função RPC
-      const { data, error } = await supabase.rpc("get_user_permissions", {
+      const { data, error } = await (supabase as any).rpc("get_user_effective_permissions", {
         _user_id: user.id,
         _module: module,
-      }) as any;
+      });
 
       if (error) throw error;
-      return (data || []) as PermissionAction[];
+      
+      // Parse JSON string to array
+      const permissions = typeof data === 'string' ? JSON.parse(data) : data;
+      return (permissions || []) as PermissionAction[];
     },
     enabled: !!user,
     staleTime: 1000 * 60 * 5,

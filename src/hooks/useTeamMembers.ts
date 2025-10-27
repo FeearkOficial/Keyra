@@ -8,6 +8,7 @@ export interface TeamMember {
   full_name: string;
   email: string;
   role: string;
+  role_id?: string;
   avatar_url?: string;
   created_at: string;
   is_active: boolean;
@@ -37,8 +38,7 @@ export function useTeamMembers() {
       email: string;
       password: string;
       fullName: string;
-      role: string;
-      permissions: any;
+      roleId: string;
       admissionDate?: string;
       dismissalDate?: string;
     }) => {
@@ -64,8 +64,7 @@ export function useTeamMembers() {
       userId: string;
       fullName?: string;
       password?: string;
-      role?: string;
-      permissions?: any;
+      roleId?: string;
       admissionDate?: string;
       dismissalDate?: string;
     }) => {

@@ -24,6 +24,7 @@ import TermsOfService from "./pages/TermsOfService";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import SubscriptionExpired from "./pages/SubscriptionExpired";
 import TeamManagement from "./pages/TeamManagement";
+import RolesManagement from "./pages/RolesManagement";
 import AcceptInvitation from "./pages/AcceptInvitation";
 import NotFound from "./pages/NotFound";
 
@@ -53,6 +54,7 @@ const App = () => (
             <Route path="/financial" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Financial /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Reports /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/team" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><TeamManagement /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
+            <Route path="/settings/roles" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><RolesManagement /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Settings /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
