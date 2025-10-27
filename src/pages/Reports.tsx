@@ -1,17 +1,20 @@
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BarChart3, TrendingUp, FileText, DollarSign } from "lucide-react";
 import { useProperties } from "@/hooks/useProperties";
 import { useClients } from "@/hooks/useClients";
 import { useContracts } from "@/hooks/useContracts";
 import { useFinancial } from "@/hooks/useFinancial";
+import { useTeamPerformance } from "@/hooks/useTeamPerformance";
 
 export default function Reports() {
   const { properties } = useProperties();
   const { clients } = useClients();
   const { contracts } = useContracts();
   const { transactions } = useFinancial();
+  const { data: performanceData = [], isLoading: isLoadingPerformance } = useTeamPerformance();
 
   const propertiesByType = properties.reduce((acc, prop) => {
     acc[prop.type] = (acc[prop.type] || 0) + 1;
@@ -27,9 +30,24 @@ export default function Reports() {
   const revenueByCategory = transactions
     .filter(t => t.transaction_type === "income" && t.status === "paid")
     .reduce((acc, t) => {
-      acc[t.category] = (acc[t.category] || 0) + t.amount_cents;
+      acc[t.category] = (acc[t.category] || 0) + (t.net_amount_cents || t.amount_cents || 0);
       return acc;
     }, {} as Record<string, number>);
+
+  const paymentStatusSummary = {
+    pending: transactions
+      .filter(t => t.status === "pending")
+      .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0),
+    paid: transactions
+      .filter(t => t.status === "paid")
+      .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0),
+    overdue: transactions
+      .filter(t => t.status === "overdue")
+      .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0),
+    cancelled: transactions
+      .filter(t => t.status === "cancelled")
+      .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0),
+  };
 
   return (
     <DashboardLayout>
@@ -45,6 +63,7 @@ export default function Reports() {
             <TabsTrigger value="properties">Imóveis</TabsTrigger>
             <TabsTrigger value="contracts">Contratos</TabsTrigger>
             <TabsTrigger value="financial">Financeiro</TabsTrigger>
+            <TabsTrigger value="team-performance">Desempenho da Equipe</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-4">
@@ -204,12 +223,11 @@ export default function Reports() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Status de Pagamentos</CardTitle>
+                <CardTitle>Status de Pagamentos (Valores)</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {["pending", "paid", "overdue", "cancelled"].map((status) => {
-                    const count = transactions.filter(t => t.status === status).length;
+                  {Object.entries(paymentStatusSummary).map(([status, amount]) => {
                     const labels: Record<string, string> = {
                       pending: "Pendente",
                       paid: "Pago",
@@ -219,11 +237,61 @@ export default function Reports() {
                     return (
                       <div key={status} className="flex items-center justify-between">
                         <span className="font-medium">{labels[status]}</span>
-                        <span className="text-muted-foreground">{count} transações</span>
+                        <span className={amount >= 0 ? "text-green-600 font-semibold" : "text-red-600 font-semibold"}>
+                          R$ {(amount / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        </span>
                       </div>
                     );
                   })}
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="team-performance" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Desempenho da Equipe</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {isLoadingPerformance ? (
+                  <p className="text-center py-8">Carregando...</p>
+                ) : performanceData.length === 0 ? (
+                  <p className="text-center py-8 text-muted-foreground">Nenhum dado disponível</p>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Corretor</TableHead>
+                        <TableHead className="text-right">Contratos</TableHead>
+                        <TableHead className="text-right">Volume Vendas</TableHead>
+                        <TableHead className="text-right">Comissão Bruta</TableHead>
+                        <TableHead className="text-right">Impostos</TableHead>
+                        <TableHead className="text-right">Comissão Líquida</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {performanceData.map((broker: any) => (
+                        <TableRow key={broker.broker_id}>
+                          <TableCell className="font-medium">{broker.broker_name}</TableCell>
+                          <TableCell className="text-right">{broker.contracts_count}</TableCell>
+                          <TableCell className="text-right">
+                            R$ {(broker.total_sales_volume_cents / 100).toLocaleString('pt-BR')}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            R$ {(broker.gross_commission_cents / 100).toLocaleString('pt-BR')}
+                          </TableCell>
+                          <TableCell className="text-right text-red-600">
+                            R$ {(broker.tax_amount_cents / 100).toLocaleString('pt-BR')}
+                          </TableCell>
+                          <TableCell className="text-right text-green-600 font-semibold">
+                            R$ {(broker.net_commission_cents / 100).toLocaleString('pt-BR')}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

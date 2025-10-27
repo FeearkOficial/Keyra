@@ -15,12 +15,15 @@ export function useFinancial() {
         .from("financial_transactions")
         .select(`
           *,
-          contract:contracts(contract_number, property:properties(title))
+          contract:contracts(contract_number, property:properties(title)),
+          broker:profiles!broker_id(full_name),
+          client:clients(full_name)
         `)
+        .eq("company_id", company?.id)
         .order("due_date", { ascending: false });
 
       if (error) throw error;
-      return data;
+      return data || [];
     },
     enabled: !!company,
   });

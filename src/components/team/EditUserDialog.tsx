@@ -65,6 +65,11 @@ export function EditUserDialog({
         dismissalDate: formData.dismissalDate || undefined,
       };
 
+      // Se data de demissão foi preenchida, inativar usuário
+      if (formData.dismissalDate) {
+        updateData.isActive = false;
+      }
+
       // Só inclui senha se foi preenchida
       if (formData.password) {
         updateData.password = formData.password;

@@ -16,13 +16,21 @@ export default function Dashboard() {
   const activeProperties = properties.filter(p => p.status === "Disponível").length;
   const activeContracts = contracts.filter(c => c.status === "active").length;
   
-  const totalRevenue = transactions
+  const netRevenuePaid = transactions
     .filter(t => t.transaction_type === "income" && t.status === "paid")
-    .reduce((acc, t) => acc + t.amount_cents, 0);
+    .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0);
+
+  const netRevenuePending = transactions
+    .filter(t => t.transaction_type === "income" && t.status === "pending")
+    .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0);
+
+  const grossRevenuePaid = transactions
+    .filter(t => t.transaction_type === "income" && t.status === "paid")
+    .reduce((acc, t) => acc + (t.gross_amount_cents || t.amount_cents || 0), 0);
 
   const pendingPayments = transactions
     .filter(t => t.status === "pending")
-    .reduce((acc, t) => acc + t.amount_cents, 0);
+    .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0);
 
   const stats = [
     {
@@ -47,10 +55,10 @@ export default function Dashboard() {
       trend: "+8%",
     },
     {
-      title: "Receita Total",
-      value: `R$ ${(totalRevenue / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+      title: "Receita Líquida (Pago)",
+      value: `R$ ${(netRevenuePaid / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
       icon: DollarSign,
-      description: "Pagamentos recebidos",
+      description: "Após descontar impostos",
       trend: "+15%",
     },
   ];
@@ -146,7 +154,7 @@ export default function Dashboard() {
                       </div>
                       <div className="text-right">
                         <p className="text-sm font-medium">
-                          R$ {(payment.amount_cents / 100).toLocaleString('pt-BR')}
+                          R$ {((payment.net_amount_cents || payment.amount_cents || 0) / 100).toLocaleString('pt-BR')}
                         </p>
                         <p className="text-xs text-muted-foreground">{payment.category}</p>
                       </div>

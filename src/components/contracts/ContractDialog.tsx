@@ -26,6 +26,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { useBrokers } from "@/hooks/useBrokers";
 
 const contractFormSchema = z.object({
   contract_number: z.string().min(1, "Número do contrato é obrigatório"),
@@ -34,6 +35,7 @@ const contractFormSchema = z.object({
   }),
   property_id: z.string().min(1, "Imóvel é obrigatório"),
   client_id: z.string().min(1, "Cliente é obrigatório"),
+  broker_id: z.string().min(1, "Corretor responsável é obrigatório"),
   start_date: z.string().min(1, "Data de início é obrigatória"),
   end_date: z.string().optional(),
   value_cents: z.number().min(0, "Valor deve ser positivo"),
@@ -62,6 +64,8 @@ export function ContractDialog({
   clients,
   onSubmit,
 }: ContractDialogProps) {
+  const { data: brokers = [] } = useBrokers();
+  
   const form = useForm<ContractFormValues>({
     resolver: zodResolver(contractFormSchema),
     defaultValues: {
@@ -69,6 +73,7 @@ export function ContractDialog({
       contract_type: "sale",
       property_id: "",
       client_id: "",
+      broker_id: "",
       start_date: "",
       end_date: "",
       value_cents: 0,
@@ -86,6 +91,7 @@ export function ContractDialog({
         contract_type: contract.contract_type,
         property_id: contract.property_id,
         client_id: contract.client_id,
+        broker_id: contract.broker_id || "",
         start_date: contract.start_date,
         end_date: contract.end_date || "",
         value_cents: contract.value_cents,
@@ -100,6 +106,7 @@ export function ContractDialog({
         contract_type: "sale",
         property_id: "",
         client_id: "",
+        broker_id: "",
         start_date: "",
         end_date: "",
         value_cents: 0,
@@ -200,20 +207,20 @@ export function ContractDialog({
 
               <FormField
                 control={form.control}
-                name="client_id"
+                name="broker_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Cliente</FormLabel>
+                    <FormLabel>Corretor Responsável *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Selecione o cliente" />
+                          <SelectValue placeholder="Selecione o corretor" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {clients.map((client) => (
-                          <SelectItem key={client.id} value={client.id}>
-                            {client.full_name}
+                        {brokers.map((broker) => (
+                          <SelectItem key={broker.user_id} value={broker.user_id}>
+                            {broker.full_name} ({broker.role_name})
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -223,6 +230,31 @@ export function ContractDialog({
                 )}
               />
             </div>
+
+            <FormField
+              control={form.control}
+              name="client_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Cliente</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione o cliente" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {clients.map((client) => (
+                        <SelectItem key={client.id} value={client.id}>
+                          {client.full_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <div className="grid grid-cols-2 gap-4">
               <FormField

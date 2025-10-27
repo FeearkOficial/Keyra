@@ -129,6 +129,7 @@ export type Database = {
           phone: string | null
           plan_id: string | null
           state: string | null
+          tax_rate_percentage: number | null
           updated_at: string
           zip_code: string | null
         }
@@ -145,6 +146,7 @@ export type Database = {
           phone?: string | null
           plan_id?: string | null
           state?: string | null
+          tax_rate_percentage?: number | null
           updated_at?: string
           zip_code?: string | null
         }
@@ -161,6 +163,7 @@ export type Database = {
           phone?: string | null
           plan_id?: string | null
           state?: string | null
+          tax_rate_percentage?: number | null
           updated_at?: string
           zip_code?: string | null
         }
@@ -176,6 +179,7 @@ export type Database = {
       }
       contracts: {
         Row: {
+          broker_id: string | null
           client_id: string
           commission_amount_cents: number | null
           commission_percentage: number | null
@@ -197,6 +201,7 @@ export type Database = {
           value_cents: number
         }
         Insert: {
+          broker_id?: string | null
           client_id: string
           commission_amount_cents?: number | null
           commission_percentage?: number | null
@@ -218,6 +223,7 @@ export type Database = {
           value_cents: number
         }
         Update: {
+          broker_id?: string | null
           client_id?: string
           commission_amount_cents?: number | null
           commission_percentage?: number | null
@@ -239,6 +245,13 @@ export type Database = {
           value_cents?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "contracts_broker_id_fkey"
+            columns: ["broker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "contracts_client_id_fkey"
             columns: ["client_id"]
@@ -265,59 +278,88 @@ export type Database = {
       financial_transactions: {
         Row: {
           amount_cents: number
+          broker_id: string | null
           category: string
+          client_id: string | null
           company_id: string
           contract_id: string | null
           created_at: string
           created_by: string | null
           description: string
           due_date: string
+          gross_amount_cents: number
           id: string
+          net_amount_cents: number
           notes: string | null
           payment_date: string | null
           payment_method: string | null
           receipt_url: string | null
           status: string
+          tax_amount_cents: number
           transaction_type: string
           updated_at: string
         }
         Insert: {
           amount_cents: number
+          broker_id?: string | null
           category: string
+          client_id?: string | null
           company_id: string
           contract_id?: string | null
           created_at?: string
           created_by?: string | null
           description: string
           due_date: string
+          gross_amount_cents?: number
           id?: string
+          net_amount_cents?: number
           notes?: string | null
           payment_date?: string | null
           payment_method?: string | null
           receipt_url?: string | null
           status?: string
+          tax_amount_cents?: number
           transaction_type: string
           updated_at?: string
         }
         Update: {
           amount_cents?: number
+          broker_id?: string | null
           category?: string
+          client_id?: string | null
           company_id?: string
           contract_id?: string | null
           created_at?: string
           created_by?: string | null
           description?: string
           due_date?: string
+          gross_amount_cents?: number
           id?: string
+          net_amount_cents?: number
           notes?: string | null
           payment_date?: string | null
           payment_method?: string | null
           receipt_url?: string | null
           status?: string
+          tax_amount_cents?: number
           transaction_type?: string
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "financial_transactions_broker_id_fkey"
+            columns: ["broker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "financial_transactions_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "financial_transactions_company_id_fkey"
             columns: ["company_id"]
@@ -737,6 +779,14 @@ export type Database = {
         Args: { _company_id: string; _description: string; _name: string }
         Returns: string
       }
+      get_active_brokers: {
+        Args: { _company_id: string }
+        Returns: {
+          full_name: string
+          role_name: string
+          user_id: string
+        }[]
+      }
       get_company_roles: {
         Args: { _company_id: string }
         Returns: {
@@ -768,6 +818,18 @@ export type Database = {
           is_active: boolean
           role: string
           user_id: string
+        }[]
+      }
+      get_team_performance: {
+        Args: { _company_id: string; _date_from: string; _date_to: string }
+        Returns: {
+          broker_id: string
+          broker_name: string
+          contracts_count: number
+          gross_commission_cents: number
+          net_commission_cents: number
+          tax_amount_cents: number
+          total_sales_volume_cents: number
         }[]
       }
       get_user_company_id: { Args: { _user_id: string }; Returns: string }

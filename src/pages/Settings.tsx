@@ -4,7 +4,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Building2, User, CreditCard, Settings2 } from "lucide-react";
+import { Building2, User, CreditCard, Settings2, HelpCircle } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCompany } from "@/hooks/useCompany";
 import { useProfile } from "@/hooks/useProfile";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -27,6 +28,7 @@ const companySchema = z.object({
   city: z.string().optional(),
   state: z.string().optional(),
   zip_code: z.string().optional(),
+  tax_rate_percentage: z.number().min(0).max(100).optional(),
 });
 
 // Schema de validação para perfil
@@ -69,6 +71,7 @@ export default function Settings() {
       city: "",
       state: "",
       zip_code: "",
+      tax_rate_percentage: 0,
     },
   });
 
@@ -104,6 +107,7 @@ export default function Settings() {
         city: company.city || "",
         state: company.state || "",
         zip_code: company.zip_code || "",
+        tax_rate_percentage: company.tax_rate_percentage || 0,
       });
     }
   }, [company, companyForm]);
@@ -319,6 +323,30 @@ export default function Settings() {
                         id="zip_code"
                         {...companyForm.register("zip_code")}
                         placeholder="00000-000"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="tax_rate_percentage" className="flex items-center gap-2">
+                        Alíquota Média de Impostos (%)
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <HelpCircle className="h-4 w-4 text-muted-foreground cursor-help" />
+                            </TooltipTrigger>
+                            <TooltipContent className="max-w-xs">
+                              <p>Consulte seu contador. Informe a alíquota total de impostos que sua empresa paga sobre o faturamento (ex: 11.33).</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </Label>
+                      <Input
+                        id="tax_rate_percentage"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max="100"
+                        placeholder="Ex: 11.33"
+                        {...companyForm.register("tax_rate_percentage", { valueAsNumber: true })}
                       />
                     </div>
                   </div>

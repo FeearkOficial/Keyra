@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,12 +11,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Plus, TrendingUp, TrendingDown, DollarSign, Calendar } from "lucide-react";
 import { useFinancial } from "@/hooks/useFinancial";
 import { useContracts } from "@/hooks/useContracts";
+import { useBrokers } from "@/hooks/useBrokers";
+import { useClients } from "@/hooks/useClients";
 import { useCompany } from "@/hooks/useCompany";
 import { useAuth } from "@/contexts/AuthContext";
 
 export default function Financial() {
   const { transactions, createTransaction, updateTransaction, isLoading } = useFinancial();
   const { contracts } = useContracts();
+  const { data: brokers = [] } = useBrokers();
+  const { clients } = useClients();
   const { data: company } = useCompany();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -26,10 +30,38 @@ export default function Financial() {
     transaction_type: "income",
     category: "commission",
     description: "",
-    amount_cents: "",
+    gross_amount_cents: "",
     due_date: "",
     contract_id: "",
+    broker_id: "",
+    client_id: "",
   });
+
+  const [calculatedValues, setCalculatedValues] = useState({
+    tax_amount_cents: 0,
+    net_amount_cents: 0,
+  });
+
+  // Calcular impostos e valor líquido automaticamente
+  useEffect(() => {
+    if (formData.gross_amount_cents && company?.tax_rate_percentage) {
+      const gross = parseInt(formData.gross_amount_cents) * 100;
+      const taxRate = company.tax_rate_percentage;
+      const taxAmount = Math.round((gross * taxRate) / 100);
+      const netAmount = gross - taxAmount;
+      
+      setCalculatedValues({
+        tax_amount_cents: taxAmount,
+        net_amount_cents: netAmount,
+      });
+    } else {
+      const gross = parseInt(formData.gross_amount_cents || "0") * 100;
+      setCalculatedValues({
+        tax_amount_cents: 0,
+        net_amount_cents: gross,
+      });
+    }
+  }, [formData.gross_amount_cents, company?.tax_rate_percentage]);
 
   const filteredTransactions = transactions.filter((t) => {
     return typeFilter === "all" || t.transaction_type === typeFilter;
@@ -37,19 +69,19 @@ export default function Financial() {
 
   const totalIncome = transactions
     .filter(t => t.transaction_type === "income" && t.status === "paid")
-    .reduce((acc, t) => acc + t.amount_cents, 0);
+    .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0);
 
   const totalExpense = transactions
     .filter(t => t.transaction_type === "expense" && t.status === "paid")
-    .reduce((acc, t) => acc + t.amount_cents, 0);
+    .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0);
 
   const pendingIncome = transactions
     .filter(t => t.transaction_type === "income" && t.status === "pending")
-    .reduce((acc, t) => acc + t.amount_cents, 0);
+    .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0);
 
   const pendingExpense = transactions
     .filter(t => t.transaction_type === "expense" && t.status === "pending")
-    .reduce((acc, t) => acc + t.amount_cents, 0);
+    .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,18 +91,24 @@ export default function Financial() {
       ...formData,
       company_id: company.id,
       created_by: user.id,
-      amount_cents: parseInt(formData.amount_cents) * 100,
+      gross_amount_cents: parseInt(formData.gross_amount_cents) * 100,
+      tax_amount_cents: calculatedValues.tax_amount_cents,
+      net_amount_cents: calculatedValues.net_amount_cents,
       contract_id: formData.contract_id || null,
-    });
+      broker_id: formData.broker_id || null,
+      client_id: formData.client_id || null,
+    } as any);
     
     setOpen(false);
     setFormData({
       transaction_type: "income",
       category: "commission",
       description: "",
-      amount_cents: "",
+      gross_amount_cents: "",
       due_date: "",
       contract_id: "",
+      broker_id: "",
+      client_id: "",
     });
   };
 
@@ -79,7 +117,7 @@ export default function Financial() {
       id,
       status: "paid",
       payment_date: new Date().toISOString().split('T')[0],
-    });
+    } as any);
   };
 
   const statusColors: Record<string, string> = {
@@ -160,14 +198,36 @@ export default function Financial() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="amount_cents">Valor (R$) *</Label>
+                    <Label htmlFor="gross_amount_cents">Valor Bruto (R$) *</Label>
                     <Input
-                      id="amount_cents"
+                      id="gross_amount_cents"
                       type="number"
                       step="0.01"
-                      value={formData.amount_cents}
-                      onChange={(e) => setFormData({ ...formData, amount_cents: e.target.value })}
+                      value={formData.gross_amount_cents}
+                      onChange={(e) => setFormData({ ...formData, gross_amount_cents: e.target.value })}
                       required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="tax_amount">Impostos Estimados (R$)</Label>
+                    <Input
+                      id="tax_amount"
+                      type="number"
+                      step="0.01"
+                      value={(calculatedValues.tax_amount_cents / 100).toFixed(2)}
+                      disabled
+                      className="bg-muted"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="net_amount">Valor Líquido (R$)</Label>
+                    <Input
+                      id="net_amount"
+                      type="number"
+                      step="0.01"
+                      value={(calculatedValues.net_amount_cents / 100).toFixed(2)}
+                      disabled
+                      className="bg-muted font-semibold text-green-600"
                     />
                   </div>
                   <div className="space-y-2">
@@ -181,7 +241,7 @@ export default function Financial() {
                     />
                   </div>
                   <div className="space-y-2 col-span-2">
-                    <Label htmlFor="contract_id">Contrato (Opcional)</Label>
+                    <Label htmlFor="contract_id">Contrato Vinculado (Opcional)</Label>
                     <Select
                       value={formData.contract_id}
                       onValueChange={(value) => setFormData({ ...formData, contract_id: value })}
@@ -193,6 +253,42 @@ export default function Financial() {
                         {contracts.map((contract) => (
                           <SelectItem key={contract.id} value={contract.id}>
                             {contract.contract_number} - {contract.client?.full_name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="broker_id">Corretor Vinculado</Label>
+                    <Select
+                      value={formData.broker_id}
+                      onValueChange={(value) => setFormData({ ...formData, broker_id: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione um corretor" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {brokers.map((broker) => (
+                          <SelectItem key={broker.user_id} value={broker.user_id}>
+                            {broker.full_name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="client_id">Cliente Vinculado</Label>
+                    <Select
+                      value={formData.client_id}
+                      onValueChange={(value) => setFormData({ ...formData, client_id: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione um cliente" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {clients.map((client) => (
+                          <SelectItem key={client.id} value={client.id}>
+                            {client.full_name}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -286,9 +382,11 @@ export default function Financial() {
                   <TableRow>
                     <TableHead>Descrição</TableHead>
                     <TableHead>Categoria</TableHead>
+                    <TableHead>Corretor</TableHead>
+                    <TableHead>Cliente</TableHead>
                     <TableHead>Tipo</TableHead>
-                    <TableHead>Valor</TableHead>
                     <TableHead>Vencimento</TableHead>
+                    <TableHead className="text-right">Valor Líquido</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Ações</TableHead>
                   </TableRow>
@@ -303,17 +401,27 @@ export default function Financial() {
                         <Badge variant="outline">{transaction.category}</Badge>
                       </TableCell>
                       <TableCell>
+                        {(transaction as any).broker?.full_name || "-"}
+                      </TableCell>
+                      <TableCell>
+                        {(transaction as any).client?.full_name || "-"}
+                      </TableCell>
+                      <TableCell>
                         {transaction.transaction_type === "income" ? (
                           <Badge className="bg-green-500">Receita</Badge>
                         ) : (
                           <Badge className="bg-red-500">Despesa</Badge>
                         )}
                       </TableCell>
-                      <TableCell className={transaction.transaction_type === "income" ? "text-green-600" : "text-red-600"}>
-                        R$ {(transaction.amount_cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                      </TableCell>
                       <TableCell>
                         {new Date(transaction.due_date).toLocaleDateString('pt-BR')}
+                      </TableCell>
+                      <TableCell className={
+                        transaction.transaction_type === "income" 
+                          ? "text-green-600 font-semibold text-right" 
+                          : "text-red-600 font-semibold text-right"
+                      }>
+                        R$ {((transaction.net_amount_cents || transaction.amount_cents || 0) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                       </TableCell>
                       <TableCell>
                         <Badge variant={statusColors[transaction.status] as any}>

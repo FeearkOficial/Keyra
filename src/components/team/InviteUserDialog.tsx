@@ -14,7 +14,6 @@ const createUserSchema = z.object({
   fullName: z.string().min(2, "Nome muito curto"),
   roleId: z.string().min(1, "Cargo é obrigatório"),
   admissionDate: z.string().optional(),
-  dismissalDate: z.string().optional(),
 });
 
 export function InviteUserDialog({ open, onOpenChange }: {
@@ -29,7 +28,6 @@ export function InviteUserDialog({ open, onOpenChange }: {
     fullName: "",
     roleId: "",
     admissionDate: "",
-    dismissalDate: "",
   });
   const [error, setError] = useState("");
 
@@ -51,7 +49,6 @@ export function InviteUserDialog({ open, onOpenChange }: {
         fullName: "", 
         roleId: "",
         admissionDate: "",
-        dismissalDate: "",
       });
     } catch (err: any) {
       if (err instanceof z.ZodError) {
@@ -108,27 +105,15 @@ export function InviteUserDialog({ open, onOpenChange }: {
               minLength={8}
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>Data de Admissão</Label>
-              <Input
-                type="date"
-                value={formData.admissionDate}
-                onChange={(e) =>
-                  setFormData({ ...formData, admissionDate: e.target.value })
-                }
-              />
-            </div>
-            <div>
-              <Label>Data de Demissão</Label>
-              <Input
-                type="date"
-                value={formData.dismissalDate}
-                onChange={(e) =>
-                  setFormData({ ...formData, dismissalDate: e.target.value })
-                }
-              />
-            </div>
+          <div>
+            <Label>Data de Admissão</Label>
+            <Input
+              type="date"
+              value={formData.admissionDate}
+              onChange={(e) =>
+                setFormData({ ...formData, admissionDate: e.target.value })
+              }
+            />
           </div>
           <div>
             <Label>Cargo</Label>
