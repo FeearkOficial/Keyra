@@ -1,7 +1,15 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Building2, Users, FileText, BarChart3, Sparkles, Shield, Zap, CheckCircle2, ArrowRight } from "lucide-react";
+import {
+  Building2,
+  Users,
+  FileText,
+  BarChart3,
+  Shield,
+  CheckCircle2,
+  ArrowRight,
+} from "lucide-react";
 import heroImage from "@/assets/hero-real-estate.jpg";
 import Footer from "@/components/Footer";
 
@@ -26,11 +34,6 @@ const features = [
     title: "Relatórios Inteligentes",
     description: "Dashboards em tempo real com insights do seu negócio",
   },
-  // {
-  //   icon: Sparkles,
-  //   title: "IA Integrada",
-  //   description: "Descrições automáticas e sugestões de precificação",
-  // },
   {
     icon: Shield,
     title: "Segurança Total",
@@ -43,7 +46,14 @@ const plans = [
     name: "Starter",
     price: "R$ 79,99",
     description: "Ideal para imobiliárias em crescimento",
-    features: ["Até 3 usuários", "40 imóveis ativos", "Gestão de clientes", "Suporte por email"],
+    features: [
+      "Até 3 usuários",
+      "40 imóveis ativos",
+      "Gestão de clientes",
+      "Gestão de contratos",
+      "Relatórios básicos",
+      "Suporte por email",
+    ],
   },
   {
     name: "Pro",
@@ -55,6 +65,7 @@ const plans = [
       "Financeiro completo",
       "Relatórios avançados",
       "Portal do cliente",
+      "Gestão de equipe",
       "Suporte prioritário",
     ],
     highlighted: true,
@@ -70,12 +81,24 @@ const plans = [
       "Relatórios avançados",
       "Portal do cliente",
       "BI avançado",
+      "White Label",
       "Suporte 24/7",
     ],
   },
 ];
 
 export default function Index() {
+  const toggleDetails = (id) => {
+    const el = document.getElementById(`details-${id}`);
+    if (el.classList.contains("max-h-0")) {
+      el.classList.remove("max-h-0");
+      el.classList.add("max-h-96");
+    } else {
+      el.classList.add("max-h-0");
+      el.classList.remove("max-h-96");
+    }
+  };
+
   return (
     <div className="min-h-screen">
       {/* Header */}
@@ -111,7 +134,11 @@ export default function Index() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 gradient-hero opacity-90" />
         <div className="absolute inset-0">
-          <img src={heroImage} alt="Modern Real Estate" className="w-full h-full object-cover opacity-20" />
+          <img
+            src={heroImage}
+            alt="Modern Real Estate"
+            className="w-full h-full object-cover opacity-20"
+          />
         </div>
         <div className="relative container mx-auto px-4 py-24 md:py-32">
           <div className="max-w-3xl mx-auto text-center text-white">
@@ -130,9 +157,6 @@ export default function Index() {
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
-              {/* <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10" asChild>
-                <Link to="/auth?mode=register">Criar Conta Grátis</Link>
-              </Button> */}
             </div>
           </div>
         </div>
@@ -171,14 +195,19 @@ export default function Index() {
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-4xl font-bold mb-4">Planos para todos os tamanhos</h2>
             <p className="text-lg text-muted-foreground">
-              Escolha o plano ideal para sua imobiliária e comece a transformar seu negócio hoje
+              Escolha o plano ideal para sua imobiliária e veja mais detalhes quando quiser
             </p>
           </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {plans.map((plan, index) => (
               <Card
                 key={index}
-                className={`relative ${plan.highlighted ? "border-primary border-2 shadow-primary" : "gradient-card"}`}
+                className={`relative group overflow-hidden transition-all duration-300 ${
+                  plan.highlighted
+                    ? "border-primary border-2 shadow-primary"
+                    : "hover:border-primary/40 hover:shadow-md"
+                }`}
               >
                 {plan.highlighted && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2">
@@ -187,23 +216,54 @@ export default function Index() {
                     </span>
                   </div>
                 )}
-                <CardHeader className="text-center pb-8">
+
+                <CardHeader className="text-center pb-6">
                   <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                  <div className="mt-4">
+                  <div className="mt-3">
                     <span className="text-4xl font-bold">{plan.price}</span>
                     <span className="text-muted-foreground">/mês</span>
                   </div>
                   <p className="text-sm text-muted-foreground mt-2">{plan.description}</p>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  {plan.features.map((feature, featureIndex) => (
-                    <div key={featureIndex} className="flex items-center gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-success flex-shrink-0" />
-                      <span className="text-sm">{feature}</span>
-                    </div>
-                  ))}
+
+                <CardContent>
+                  <ul className="space-y-2 text-sm text-muted-foreground">
+                    {plan.features.slice(0, 3).map((feature, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <CheckCircle2 className="h-4 w-4 text-success" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Detalhes extras com animação */}
+                  <div
+                    id={`details-${index}`}
+                    className="overflow-hidden max-h-0 transition-[max-height] duration-500 ease-in-out"
+                  >
+                    <ul className="space-y-2 mt-2 text-sm text-muted-foreground">
+                      {plan.features.slice(3).map((feature, i) => (
+                        <li key={i} className="flex items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-success" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {plan.features.length > 3 && (
+                    <button
+                      onClick={() => toggleDetails(index)}
+                      className="mt-3 text-sm text-primary hover:underline transition-smooth"
+                    >
+                      Ver mais recursos
+                    </button>
+                  )}
+
                   <Button
-                    className={`w-full mt-6 ${plan.highlighted ? "gradient-primary shadow-primary" : ""}`}
+                    className={`w-full mt-6 ${
+                      plan.highlighted ? "gradient-primary shadow-primary" : ""
+                    }`}
                     variant={plan.highlighted ? "default" : "outline"}
                     asChild
                   >
@@ -221,11 +281,17 @@ export default function Index() {
         <div className="container mx-auto px-4">
           <Card className="gradient-hero overflow-hidden">
             <CardContent className="p-12 md:p-16 text-center text-white">
-              <h2 className="text-4xl md:text-5xl font-bold mb-4">Pronto para revolucionar sua imobiliária?</h2>
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">
+                Pronto para revolucionar sua imobiliária?
+              </h2>
               <p className="text-xl mb-8 text-white/90 max-w-2xl mx-auto">
                 Junte-se a centenas de imobiliárias que já transformaram sua gestão com a Rede Corretor
               </p>
-              <Button size="lg" className="bg-white text-primary hover:bg-white/90 shadow-xl" asChild>
+              <Button
+                size="lg"
+                className="bg-white text-primary hover:bg-white/90 shadow-xl"
+                asChild
+              >
                 <Link to="/auth?mode=register">
                   Começar Gratuitamente
                   <ArrowRight className="ml-2 h-5 w-5" />
