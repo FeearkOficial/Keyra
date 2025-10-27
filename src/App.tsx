@@ -18,6 +18,7 @@ import Financial from "./pages/Financial";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import Plans from "./pages/Plans";
+import PaymentSuccess from "./pages/PaymentSuccess";
 import TermsOfService from "./pages/TermsOfService";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import SubscriptionExpired from "./pages/SubscriptionExpired";
@@ -40,6 +41,7 @@ const App = () => (
             <Route path="/subscription-expired" element={<ProtectedRoute><SubscriptionExpired /></ProtectedRoute>} />
             <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
             <Route path="/plans" element={<ProtectedRoute><CompanyGate><Plans /></CompanyGate></ProtectedRoute>} />
+            <Route path="/payment-success" element={<ProtectedRoute><CompanyGate><PaymentSuccess /></CompanyGate></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Dashboard /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
             <Route path="/properties" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Properties /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
             <Route path="/clients" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Clients /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />

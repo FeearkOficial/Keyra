@@ -347,6 +347,8 @@ export type Database = {
           name: string
           price_cents: number
           priority_support: boolean | null
+          stripe_price_id: string | null
+          stripe_product_id: string | null
         }
         Insert: {
           active?: boolean | null
@@ -360,6 +362,8 @@ export type Database = {
           name: string
           price_cents: number
           priority_support?: boolean | null
+          stripe_price_id?: string | null
+          stripe_product_id?: string | null
         }
         Update: {
           active?: boolean | null
@@ -373,6 +377,8 @@ export type Database = {
           name?: string
           price_cents?: number
           priority_support?: boolean | null
+          stripe_price_id?: string | null
+          stripe_product_id?: string | null
         }
         Relationships: []
       }
@@ -489,6 +495,41 @@ export type Database = {
             foreignKeyName: "properties_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stripe_customers: {
+        Row: {
+          company_id: string
+          created_at: string | null
+          id: string
+          stripe_customer_id: string
+          stripe_subscription_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          company_id: string
+          created_at?: string | null
+          id?: string
+          stripe_customer_id: string
+          stripe_subscription_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string | null
+          id?: string
+          stripe_customer_id?: string
+          stripe_subscription_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stripe_customers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
             referencedRelation: "companies"
             referencedColumns: ["id"]
           },

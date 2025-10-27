@@ -18,6 +18,8 @@ interface Plan {
   max_properties: number;
   features: any;
   priority_support: boolean;
+  stripe_price_id?: string;
+  stripe_product_id?: string;
 }
 
 export default function Plans() {
@@ -50,25 +52,55 @@ export default function Plans() {
   };
 
   const handleSelectPlan = async (planId: string, interval: string) => {
+    if (!company) {
+      toast.error("Empresa não encontrada");
+      return;
+    }
+
     try {
-      // Check if this is an upgrade or downgrade
-      const currentPlanPrice = subscription?.plans?.price_cents || 0;
       const selectedPlan = plans.find(p => p.id === planId);
-      
       if (!selectedPlan) return;
 
-      // Permitir upgrades automaticamente
-      if (selectedPlan.price_cents >= currentPlanPrice) {
-        await createOrUpdateSubscription.mutateAsync({ planId, interval });
-        setTimeout(() => {
-          navigate("/settings");
-        }, 1500);
+      // Check if it's a Demo plan
+      if (selectedPlan.name === "Demo") {
+        toast.info("Você já está no plano Demo");
+        return;
+      }
+
+      // Check if it's a downgrade
+      const currentPlanPrice = subscription?.plans?.price_cents || 0;
+      if (selectedPlan.price_cents < currentPlanPrice) {
+        toast.info("Para fazer downgrade, entre em contato com o suporte");
+        return;
+      }
+
+      // Check if plan has Stripe price configured
+      if (!selectedPlan.stripe_price_id) {
+        toast.error("Este plano ainda não está configurado para pagamento. Entre em contato com o suporte.");
+        return;
+      }
+
+      toast.loading("Redirecionando para pagamento...");
+
+      // Call Stripe checkout
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: {
+          planId: selectedPlan.id,
+          companyId: company.id,
+        },
+      });
+
+      if (error) throw error;
+
+      if (data?.url) {
+        // Redirect to Stripe Checkout
+        window.location.href = data.url;
       } else {
-        // Downgrade requer ação manual (futuro: painel admin)
-        toast.error("Downgrade de plano deve ser feito através do suporte");
+        throw new Error("URL de checkout não retornada");
       }
     } catch (error) {
-      console.error("Error selecting plan:", error);
+      console.error("Error creating checkout:", error);
+      toast.error("Erro ao processar pagamento. Tente novamente.");
     }
   };
 
@@ -154,20 +186,16 @@ export default function Plans() {
                 <Button
                   className="w-full"
                   onClick={() => handleSelectPlan(plan.id, plan.interval)}
-                  disabled={
-                    createOrUpdateSubscription.isPending ||
-                    isCurrentPlan ||
-                    (!canUpgrade && !isCurrentPlan)
-                  }
+                  disabled={isCurrentPlan || !plan.stripe_price_id}
                   variant={isCurrentPlan ? "outline" : "default"}
                 >
                   {isCurrentPlan
                     ? "Plano Atual"
-                    : createOrUpdateSubscription.isPending
-                    ? "Processando..."
+                    : !plan.stripe_price_id
+                    ? "Em breve"
                     : canUpgrade || currentPlanPrice === 0
                     ? `Fazer Upgrade para ${plan.name}`
-                    : "Requer Downgrade Manual"}
+                    : "Fazer Downgrade"}
                 </Button>
               </CardFooter>
             </Card>

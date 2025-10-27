@@ -174,6 +174,26 @@ export default function Settings() {
     }
   };
 
+  // Gerenciar assinatura no Stripe
+  const handleManageSubscription = async () => {
+    try {
+      toast.loading("Abrindo portal de assinatura...");
+      
+      const { data, error } = await supabase.functions.invoke("customer-portal");
+
+      if (error) throw error;
+
+      if (data?.url) {
+        window.location.href = data.url;
+      } else {
+        throw new Error("URL do portal não retornada");
+      }
+    } catch (error) {
+      console.error("Error opening customer portal:", error);
+      toast.error("Erro ao abrir portal de assinatura. Você tem uma assinatura ativa no Stripe?");
+    }
+  };
+
   const formatPrice = (cents: number) => {
     return new Intl.NumberFormat("pt-BR", {
       style: "currency",
@@ -437,7 +457,14 @@ export default function Settings() {
                       className="w-full"
                       onClick={() => navigate("/plans")}
                     >
-                      Gerenciar Plano
+                      Ver Outros Planos
+                    </Button>
+                    <Button 
+                      variant="default" 
+                      className="w-full"
+                      onClick={handleManageSubscription}
+                    >
+                      Gerenciar Assinatura no Stripe
                     </Button>
                   </>
                 ) : (
