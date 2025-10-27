@@ -83,13 +83,58 @@ serve(async (req) => {
 
     if (hasActiveSub) {
       const subscription = subscriptions.data[0];
+      
+      // Validar estrutura da subscription
+      if (!subscription) {
+        logStep("ERROR: Subscription data is null");
+        return new Response(JSON.stringify({ subscribed: false }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 200,
+        });
+      }
+
+      if (!subscription.items?.data?.length) {
+        logStep("ERROR: Subscription has no items");
+        return new Response(JSON.stringify({ subscribed: false }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 200,
+        });
+      }
+
       stripeSubscriptionId = subscription.id;
-      subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
-      stripePriceId = subscription.items.data[0].price.id;
+      
+      // Log de debug da subscription raw
+      logStep("Raw subscription data", {
+        id: subscription.id,
+        status: subscription.status,
+        current_period_end: subscription.current_period_end,
+        current_period_end_type: typeof subscription.current_period_end,
+        items_count: subscription.items.data.length
+      });
+      
+      // Validar e converter current_period_end com segurança
+      try {
+        if (subscription.current_period_end) {
+          subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
+        } else {
+          logStep("WARNING: Subscription has no current_period_end", { subscriptionId: subscription.id });
+          subscriptionEnd = null;
+        }
+      } catch (dateError) {
+        logStep("ERROR converting date", { 
+          error: dateError instanceof Error ? dateError.message : String(dateError),
+          value: subscription.current_period_end 
+        });
+        subscriptionEnd = null;
+      }
+      
+      stripePriceId = subscription.items.data[0]?.price?.id || null;
+      
       logStep("Active subscription found", { 
         subscriptionId: subscription.id, 
         endDate: subscriptionEnd,
-        priceId: stripePriceId 
+        priceId: stripePriceId,
+        status: subscription.status
       });
 
       // Buscar plano correspondente no banco
@@ -126,7 +171,7 @@ serve(async (req) => {
             .update({
               plan_id: plan.id,
               status: "active",
-              expires_at: subscriptionEnd,
+              expires_at: subscriptionEnd || null,
               trial_ends_at: null,
             })
             .eq("id", existingSub.id);
@@ -138,7 +183,7 @@ serve(async (req) => {
               plan_id: plan.id,
               status: "active",
               started_at: new Date().toISOString(),
-              expires_at: subscriptionEnd,
+              expires_at: subscriptionEnd || null,
               trial_ends_at: null,
             });
         }
