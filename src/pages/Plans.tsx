@@ -112,43 +112,43 @@ export default function Plans() {
 
         if (!confirmed) return;
 
-      // Chamar edge function de downgrade
-      const { data, error } = await supabase.functions.invoke("downgrade-and-checkout", {
-        body: {
-          planId: selectedPlan.id,
-          companyId: company.id,
-        },
-      });
+        // Chamar edge function de downgrade
+        const { data, error } = await supabase.functions.invoke("downgrade-and-checkout", {
+          body: {
+            planId: selectedPlan.id,
+            companyId: company.id,
+          },
+        });
 
-      if (error) throw error;
+        if (error) throw error;
 
-      if (data?.url) {
-        toast.success("Redirecionando para pagamento...");
-        setTimeout(() => {
-          window.location.href = data.url;
-        }, 500);
+        if (data?.url) {
+          toast.success("Redirecionando para pagamento...");
+          setTimeout(() => {
+            window.location.href = data.url;
+          }, 500);
+        } else {
+          throw new Error("URL de checkout não retornada");
+        }
       } else {
-        throw new Error("URL de checkout não retornada");
-      }
-      } else {
-      // Upgrade normal
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: {
-          planId: selectedPlan.id,
-          companyId: company.id,
-        },
-      });
+        // Upgrade normal
+        const { data, error } = await supabase.functions.invoke("create-checkout", {
+          body: {
+            planId: selectedPlan.id,
+            companyId: company.id,
+          },
+        });
 
-      if (error) throw error;
+        if (error) throw error;
 
-      if (data?.url) {
-        toast.success("Redirecionando para pagamento...");
-        setTimeout(() => {
-          window.location.href = data.url;
-        }, 500);
-      } else {
-        throw new Error("URL de checkout não retornada");
-      }
+        if (data?.url) {
+          toast.success("Redirecionando para pagamento...");
+          setTimeout(() => {
+            window.location.href = data.url;
+          }, 500);
+        } else {
+          throw new Error("URL de checkout não retornada");
+        }
       }
     } catch (error) {
       console.error("Error selecting plan:", error);
