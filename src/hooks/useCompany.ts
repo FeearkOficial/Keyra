@@ -1,11 +1,24 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+
+interface CompanyData {
+  name: string;
+  cnpj?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  zip_code?: string;
+}
 
 export function useCompany() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ["company", user?.id],
     retry: 0,
     staleTime: 1000 * 60 * 5, // 5 minutes
@@ -54,4 +67,34 @@ export function useCompany() {
     },
     enabled: !!user,
   });
+
+  const updateCompany = useMutation({
+    mutationFn: async (companyData: Partial<CompanyData>) => {
+      const companyId = query.data?.id;
+      if (!companyId) throw new Error("Company not found");
+
+      const { data, error } = await supabase
+        .from("companies")
+        .update(companyData)
+        .eq("id", companyId)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["company", user?.id] });
+      toast.success("Empresa atualizada com sucesso!");
+    },
+    onError: (error) => {
+      console.error("Error updating company:", error);
+      toast.error("Erro ao atualizar empresa");
+    },
+  });
+
+  return {
+    ...query,
+    updateCompany,
+  };
 }

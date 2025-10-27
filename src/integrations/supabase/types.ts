@@ -79,30 +79,51 @@ export type Database = {
       companies: {
         Row: {
           active: boolean | null
+          address: string | null
+          city: string | null
+          cnpj: string | null
           created_at: string
+          email: string | null
           id: string
           name: string
           owner_user_id: string | null
+          phone: string | null
           plan_id: string | null
+          state: string | null
           updated_at: string
+          zip_code: string | null
         }
         Insert: {
           active?: boolean | null
+          address?: string | null
+          city?: string | null
+          cnpj?: string | null
           created_at?: string
+          email?: string | null
           id?: string
           name: string
           owner_user_id?: string | null
+          phone?: string | null
           plan_id?: string | null
+          state?: string | null
           updated_at?: string
+          zip_code?: string | null
         }
         Update: {
           active?: boolean | null
+          address?: string | null
+          city?: string | null
+          cnpj?: string | null
           created_at?: string
+          email?: string | null
           id?: string
           name?: string
           owner_user_id?: string | null
+          phone?: string | null
           plan_id?: string | null
+          state?: string | null
           updated_at?: string
+          zip_code?: string | null
         }
         Relationships: [
           {
@@ -318,23 +339,32 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_url: string | null
           company_id: string | null
           created_at: string
           full_name: string | null
+          phone: string | null
+          role: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          avatar_url?: string | null
           company_id?: string | null
           created_at?: string
           full_name?: string | null
+          phone?: string | null
+          role?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          avatar_url?: string | null
           company_id?: string | null
           created_at?: string
           full_name?: string | null
+          phone?: string | null
+          role?: string | null
           updated_at?: string
           user_id?: string
         }

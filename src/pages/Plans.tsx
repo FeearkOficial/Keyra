@@ -6,6 +6,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { Check, Building2 } from "lucide-react";
 import { toast } from "sonner";
+import { useSubscription } from "@/hooks/useSubscription";
+import { useCompany } from "@/hooks/useCompany";
 
 interface Plan {
   id: string;
@@ -22,6 +24,8 @@ export default function Plans() {
   const navigate = useNavigate();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
+  const { data: subscription, createOrUpdateSubscription } = useSubscription();
+  const { data: company } = useCompany();
 
   useEffect(() => {
     loadPlans();
@@ -45,8 +49,15 @@ export default function Plans() {
     }
   };
 
-  const handleSelectPlan = (planId: string) => {
-    toast.info("Em breve! Sistema de pagamento será integrado.");
+  const handleSelectPlan = async (planId: string, interval: string) => {
+    try {
+      await createOrUpdateSubscription.mutateAsync({ planId, interval });
+      setTimeout(() => {
+        navigate("/settings");
+      }, 1500);
+    } catch (error) {
+      console.error("Error selecting plan:", error);
+    }
   };
 
   const formatPrice = (cents: number) => {
@@ -125,9 +136,17 @@ export default function Plans() {
               <CardFooter>
                 <Button
                   className="w-full gradient-primary shadow-primary"
-                  onClick={() => handleSelectPlan(plan.id)}
+                  onClick={() => handleSelectPlan(plan.id, plan.interval)}
+                  disabled={
+                    createOrUpdateSubscription.isPending ||
+                    (subscription?.plan_id === plan.id)
+                  }
                 >
-                  Selecionar {plan.name}
+                  {subscription?.plan_id === plan.id
+                    ? "Plano Atual"
+                    : createOrUpdateSubscription.isPending
+                    ? "Processando..."
+                    : `Selecionar ${plan.name}`}
                 </Button>
               </CardFooter>
             </Card>

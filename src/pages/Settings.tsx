@@ -6,13 +6,184 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Building2, User, CreditCard, Settings2 } from "lucide-react";
 import { useCompany } from "@/hooks/useCompany";
+import { useProfile } from "@/hooks/useProfile";
+import { useSubscription } from "@/hooks/useSubscription";
 import { useAuth } from "@/contexts/AuthContext";
-import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+
+// Schema de validação para empresa
+const companySchema = z.object({
+  name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
+  cnpj: z.string().optional(),
+  email: z.string().email("Email inválido").optional().or(z.literal("")),
+  phone: z.string().optional(),
+  address: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
+  zip_code: z.string().optional(),
+});
+
+// Schema de validação para perfil
+const profileSchema = z.object({
+  full_name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
+  phone: z.string().optional(),
+  role: z.string().optional(),
+});
+
+// Schema de validação para senha
+const passwordSchema = z.object({
+  currentPassword: z.string().min(1, "Senha atual é obrigatória"),
+  newPassword: z.string().min(8, "Nova senha deve ter pelo menos 8 caracteres"),
+  confirmPassword: z.string().min(1, "Confirmação é obrigatória"),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "As senhas não coincidem",
+  path: ["confirmPassword"],
+});
+
+type CompanyFormData = z.infer<typeof companySchema>;
+type ProfileFormData = z.infer<typeof profileSchema>;
+type PasswordFormData = z.infer<typeof passwordSchema>;
 
 export default function Settings() {
-  const { data: company } = useCompany();
+  const navigate = useNavigate();
+  const { data: company, updateCompany } = useCompany();
+  const { data: profile, updateProfile } = useProfile();
+  const { data: subscription } = useSubscription();
   const { user } = useAuth();
-  const [companyName, setCompanyName] = useState(company?.name || "");
+
+  // Formulário da empresa
+  const companyForm = useForm<CompanyFormData>({
+    resolver: zodResolver(companySchema),
+    defaultValues: {
+      name: "",
+      cnpj: "",
+      email: "",
+      phone: "",
+      address: "",
+      city: "",
+      state: "",
+      zip_code: "",
+    },
+  });
+
+  // Formulário do perfil
+  const profileForm = useForm<ProfileFormData>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      full_name: "",
+      phone: "",
+      role: "",
+    },
+  });
+
+  // Formulário de senha
+  const passwordForm = useForm<PasswordFormData>({
+    resolver: zodResolver(passwordSchema),
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+  });
+
+  // Carregar dados da empresa
+  useEffect(() => {
+    if (company) {
+      companyForm.reset({
+        name: company.name || "",
+        cnpj: company.cnpj || "",
+        email: company.email || "",
+        phone: company.phone || "",
+        address: company.address || "",
+        city: company.city || "",
+        state: company.state || "",
+        zip_code: company.zip_code || "",
+      });
+    }
+  }, [company, companyForm]);
+
+  // Carregar dados do perfil
+  useEffect(() => {
+    if (profile) {
+      profileForm.reset({
+        full_name: profile.full_name || "",
+        phone: profile.phone || "",
+        role: profile.role || "",
+      });
+    }
+  }, [profile, profileForm]);
+
+  // Handler para salvar empresa
+  const onSubmitCompany = async (data: CompanyFormData) => {
+    try {
+      await updateCompany.mutateAsync(data);
+    } catch (error) {
+      console.error("Error updating company:", error);
+    }
+  };
+
+  // Handler para salvar perfil
+  const onSubmitProfile = async (data: ProfileFormData) => {
+    try {
+      await updateProfile.mutateAsync(data);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+    }
+  };
+
+  // Handler para alterar senha
+  const onSubmitPassword = async (data: PasswordFormData) => {
+    try {
+      // Primeiro, validar a senha atual
+      if (!user?.email) {
+        toast.error("Email do usuário não encontrado");
+        return;
+      }
+
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: data.currentPassword,
+      });
+
+      if (signInError) {
+        toast.error("Senha atual incorreta");
+        return;
+      }
+
+      // Se a senha atual estiver correta, atualizar para a nova senha
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: data.newPassword,
+      });
+
+      if (updateError) {
+        toast.error("Erro ao atualizar senha");
+        return;
+      }
+
+      toast.success("Senha alterada com sucesso!");
+      passwordForm.reset();
+    } catch (error) {
+      console.error("Error changing password:", error);
+      toast.error("Erro ao alterar senha");
+    }
+  };
+
+  const formatPrice = (cents: number) => {
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    }).format(cents / 100);
+  };
+
+  const formatDate = (date: string) => {
+    return new Date(date).toLocaleDateString("pt-BR");
+  };
 
   return (
     <DashboardLayout>
@@ -48,39 +219,86 @@ export default function Settings() {
                 <CardTitle>Informações da Empresa</CardTitle>
                 <CardDescription>Atualize os dados da sua empresa</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="company_name">Nome da Empresa</Label>
-                  <Input
-                    id="company_name"
-                    value={companyName}
-                    onChange={(e) => setCompanyName(e.target.value)}
-                    placeholder="Digite o nome da empresa"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="company_email">E-mail Corporativo</Label>
-                  <Input
-                    id="company_email"
-                    type="email"
-                    placeholder="contato@empresa.com"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="company_phone">Telefone</Label>
-                  <Input
-                    id="company_phone"
-                    placeholder="(11) 99999-9999"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="company_address">Endereço</Label>
-                  <Input
-                    id="company_address"
-                    placeholder="Rua, número, complemento"
-                  />
-                </div>
-                <Button>Salvar Alterações</Button>
+              <CardContent>
+                <form onSubmit={companyForm.handleSubmit(onSubmitCompany)} className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="name">Nome da Empresa *</Label>
+                      <Input
+                        id="name"
+                        {...companyForm.register("name")}
+                        placeholder="Digite o nome da empresa"
+                      />
+                      {companyForm.formState.errors.name && (
+                        <p className="text-sm text-destructive">{companyForm.formState.errors.name.message}</p>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="cnpj">CNPJ</Label>
+                      <Input
+                        id="cnpj"
+                        {...companyForm.register("cnpj")}
+                        placeholder="00.000.000/0000-00"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="email">E-mail Corporativo</Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        {...companyForm.register("email")}
+                        placeholder="contato@empresa.com"
+                      />
+                      {companyForm.formState.errors.email && (
+                        <p className="text-sm text-destructive">{companyForm.formState.errors.email.message}</p>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="phone">Telefone</Label>
+                      <Input
+                        id="phone"
+                        {...companyForm.register("phone")}
+                        placeholder="(11) 99999-9999"
+                      />
+                    </div>
+                    <div className="space-y-2 md:col-span-2">
+                      <Label htmlFor="address">Endereço</Label>
+                      <Input
+                        id="address"
+                        {...companyForm.register("address")}
+                        placeholder="Rua, número, complemento"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="city">Cidade</Label>
+                      <Input
+                        id="city"
+                        {...companyForm.register("city")}
+                        placeholder="São Paulo"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="state">Estado</Label>
+                      <Input
+                        id="state"
+                        {...companyForm.register("state")}
+                        placeholder="SP"
+                        maxLength={2}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="zip_code">CEP</Label>
+                      <Input
+                        id="zip_code"
+                        {...companyForm.register("zip_code")}
+                        placeholder="00000-000"
+                      />
+                    </div>
+                  </div>
+                  <Button type="submit" disabled={updateCompany.isPending}>
+                    {updateCompany.isPending ? "Salvando..." : "Salvar Alterações"}
+                  </Button>
+                </form>
               </CardContent>
             </Card>
           </TabsContent>
@@ -91,24 +309,49 @@ export default function Settings() {
                 <CardTitle>Perfil do Usuário</CardTitle>
                 <CardDescription>Gerencie suas informações pessoais</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">E-mail</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={user?.email || ""}
-                    disabled
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="full_name">Nome Completo</Label>
-                  <Input
-                    id="full_name"
-                    placeholder="Seu nome completo"
-                  />
-                </div>
-                <Button>Atualizar Perfil</Button>
+              <CardContent>
+                <form onSubmit={profileForm.handleSubmit(onSubmitProfile)} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="email">E-mail</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={user?.email || ""}
+                      disabled
+                    />
+                    <p className="text-sm text-muted-foreground">O email não pode ser alterado</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="full_name">Nome Completo *</Label>
+                    <Input
+                      id="full_name"
+                      {...profileForm.register("full_name")}
+                      placeholder="Seu nome completo"
+                    />
+                    {profileForm.formState.errors.full_name && (
+                      <p className="text-sm text-destructive">{profileForm.formState.errors.full_name.message}</p>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="profile_phone">Telefone</Label>
+                    <Input
+                      id="profile_phone"
+                      {...profileForm.register("phone")}
+                      placeholder="(11) 99999-9999"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="role">Função</Label>
+                    <Input
+                      id="role"
+                      {...profileForm.register("role")}
+                      placeholder="Corretor, Gerente, etc."
+                    />
+                  </div>
+                  <Button type="submit" disabled={updateProfile.isPending}>
+                    {updateProfile.isPending ? "Atualizando..." : "Atualizar Perfil"}
+                  </Button>
+                </form>
               </CardContent>
             </Card>
 
@@ -117,32 +360,48 @@ export default function Settings() {
                 <CardTitle>Alterar Senha</CardTitle>
                 <CardDescription>Mantenha sua conta segura</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="current_password">Senha Atual</Label>
-                  <Input
-                    id="current_password"
-                    type="password"
-                    placeholder="Digite sua senha atual"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="new_password">Nova Senha</Label>
-                  <Input
-                    id="new_password"
-                    type="password"
-                    placeholder="Digite a nova senha"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="confirm_password">Confirmar Nova Senha</Label>
-                  <Input
-                    id="confirm_password"
-                    type="password"
-                    placeholder="Confirme a nova senha"
-                  />
-                </div>
-                <Button>Alterar Senha</Button>
+              <CardContent>
+                <form onSubmit={passwordForm.handleSubmit(onSubmitPassword)} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="currentPassword">Senha Atual *</Label>
+                    <Input
+                      id="currentPassword"
+                      type="password"
+                      {...passwordForm.register("currentPassword")}
+                      placeholder="Digite sua senha atual"
+                    />
+                    {passwordForm.formState.errors.currentPassword && (
+                      <p className="text-sm text-destructive">{passwordForm.formState.errors.currentPassword.message}</p>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="newPassword">Nova Senha *</Label>
+                    <Input
+                      id="newPassword"
+                      type="password"
+                      {...passwordForm.register("newPassword")}
+                      placeholder="Digite a nova senha (mínimo 8 caracteres)"
+                    />
+                    {passwordForm.formState.errors.newPassword && (
+                      <p className="text-sm text-destructive">{passwordForm.formState.errors.newPassword.message}</p>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmPassword">Confirmar Nova Senha *</Label>
+                    <Input
+                      id="confirmPassword"
+                      type="password"
+                      {...passwordForm.register("confirmPassword")}
+                      placeholder="Confirme a nova senha"
+                    />
+                    {passwordForm.formState.errors.confirmPassword && (
+                      <p className="text-sm text-destructive">{passwordForm.formState.errors.confirmPassword.message}</p>
+                    )}
+                  </div>
+                  <Button type="submit">
+                    Alterar Senha
+                  </Button>
+                </form>
               </CardContent>
             </Card>
           </TabsContent>
@@ -154,21 +413,43 @@ export default function Settings() {
                 <CardDescription>Informações sobre sua assinatura</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center justify-between p-4 border rounded-lg">
-                  <div>
-                    <h3 className="font-semibold">Plano Básico</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Até 50 imóveis e 3 usuários
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-2xl font-bold">R$ 99,90</p>
-                    <p className="text-sm text-muted-foreground">por mês</p>
-                  </div>
-                </div>
-                <Button variant="outline" className="w-full">
-                  Fazer Upgrade
-                </Button>
+                {subscription ? (
+                  <>
+                    <div className="flex items-center justify-between p-4 border rounded-lg">
+                      <div>
+                        <h3 className="font-semibold text-lg">{subscription.plans?.name}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Até {subscription.plans?.max_properties === 999999 ? "imóveis ilimitados" : `${subscription.plans?.max_properties} imóveis`} e {subscription.plans?.max_users} usuários
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Válido até: {formatDate(subscription.expires_at)}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-2xl font-bold">{formatPrice(subscription.plans?.price_cents || 0)}</p>
+                        <p className="text-sm text-muted-foreground">
+                          por {subscription.plans?.interval === "month" ? "mês" : "ano"}
+                        </p>
+                      </div>
+                    </div>
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                      onClick={() => navigate("/plans")}
+                    >
+                      Gerenciar Plano
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-center p-8 border rounded-lg">
+                      <p className="text-muted-foreground mb-4">Você ainda não tem um plano ativo</p>
+                      <Button onClick={() => navigate("/plans")}>
+                        Escolher um Plano
+                      </Button>
+                    </div>
+                  </>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -204,6 +485,9 @@ export default function Settings() {
                     disabled
                   />
                 </div>
+                <p className="text-sm text-muted-foreground">
+                  Essas configurações estarão disponíveis em breve.
+                </p>
               </CardContent>
             </Card>
           </TabsContent>

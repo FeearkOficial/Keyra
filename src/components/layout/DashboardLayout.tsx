@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useLogout } from "@/hooks/useLogout";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: Home },
@@ -32,6 +33,7 @@ interface DashboardLayoutProps {
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  const { logout } = useLogout();
 
   return (
     <div className="min-h-screen bg-secondary">
@@ -77,7 +79,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               })}
             </nav>
             <div className="p-4">
-              <Button variant="ghost" className="w-full justify-start text-sidebar-foreground">
+              <Button 
+                variant="ghost" 
+                className="w-full justify-start text-sidebar-foreground"
+                onClick={logout}
+              >
                 <LogOut className="mr-3 h-5 w-5" />
                 Sair
               </Button>
@@ -115,7 +121,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             })}
           </nav>
           <div className="p-4 border-t border-sidebar-border">
-            <Button variant="ghost" className="w-full justify-start text-sidebar-foreground">
+            <Button 
+              variant="ghost" 
+              className="w-full justify-start text-sidebar-foreground"
+              onClick={logout}
+            >
               <LogOut className="mr-3 h-5 w-5" />
               Sair
             </Button>
