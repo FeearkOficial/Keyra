@@ -17,6 +17,9 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useLogout } from "@/hooks/useLogout";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
+import { useAuth } from "@/contexts/AuthContext";
+import { useCompany } from "@/hooks/useCompany";
+import { useProfile } from "@/hooks/useProfile";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: Home },
@@ -38,6 +41,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const location = useLocation();
   const { logout } = useLogout();
   const { data: limits } = usePlanLimits();
+  const { user } = useAuth();
+  const { data: company } = useCompany();
+  const { data: profile } = useProfile();
 
   return (
     <div className="min-h-screen bg-secondary">
@@ -172,12 +178,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </Button>
           <div className="flex flex-1 items-center justify-between">
             <div className="text-sm text-muted-foreground">
-              Imobiliária Demo
+              {company?.name || "Carregando..."}
             </div>
             <div className="flex items-center gap-4">
               <div className="text-right">
-                <div className="text-sm font-medium">Admin User</div>
-                <div className="text-xs text-muted-foreground">admin@demo.com</div>
+                <div className="text-sm font-medium">{profile?.full_name || "Usuário"}</div>
+                <div className="text-xs text-muted-foreground">{user?.email || ""}</div>
               </div>
             </div>
           </div>
