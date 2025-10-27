@@ -198,10 +198,10 @@ export default function Index() {
                 }`}
               >
                 {/* *** CORREÇÃO APLICADA AQUI ***
-                  Alterado de "-top-3" para "-top-2" para descer a tag.
+                  Alterado de "-top-2" para "-top-1" para descer a tag.
                 */}
                 {plan.highlighted && (
-                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-max">
+                  <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-max">
                     <span className="gradient-primary px-4 py-1 rounded-full text-sm text-white font-medium shadow-primary whitespace-nowrap">
                       Mais Popular
                     </span>
