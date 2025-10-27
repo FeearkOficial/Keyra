@@ -106,10 +106,50 @@ export default function Onboarding() {
         if (roleError) throw roleError;
       }
 
+      // Create Demo subscription automatically
+      const { data: demoPlan } = await supabase
+        .from("plans")
+        .select("id")
+        .eq("name", "Demo")
+        .single();
+
+      if (demoPlan) {
+        const trialEndsAt = new Date();
+        trialEndsAt.setDate(trialEndsAt.getDate() + 2); // +2 days
+
+        const { error: subscriptionError } = await supabase
+          .from("subscriptions")
+          .insert({
+            company_id: company.id,
+            plan_id: demoPlan.id,
+            status: "active",
+            started_at: new Date().toISOString(),
+            expires_at: null,
+            trial_ends_at: trialEndsAt.toISOString(),
+          });
+
+        if (subscriptionError) throw subscriptionError;
+
+        // Update plan_id in company
+        await supabase
+          .from("companies")
+          .update({ plan_id: demoPlan.id })
+          .eq("id", company.id);
+
+        // Log audit
+        await supabase.from("audit_logs").insert({
+          user_id: user.id,
+          company_id: company.id,
+          action: "trial_started",
+          entity_type: "subscription",
+          new_data: { plan: "Demo", trial_ends_at: trialEndsAt.toISOString() },
+        });
+      }
+
       // Invalidate company cache to force CompanyGate to refetch
       queryClient.invalidateQueries({ queryKey: ["company", user.id] });
 
-      toast.success("Conta configurada com sucesso!");
+      toast.success("Bem-vindo! Você tem 2 dias de acesso gratuito para testar todas as funcionalidades.");
       navigate("/dashboard");
     } catch (error: any) {
       console.error("Onboarding error:", error);

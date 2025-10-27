@@ -5,6 +5,7 @@ import { useProperties } from "@/hooks/useProperties";
 import { useClients } from "@/hooks/useClients";
 import { useContracts } from "@/hooks/useContracts";
 import { useFinancial } from "@/hooks/useFinancial";
+import { TrialExpiringBanner } from "@/components/TrialExpiringBanner";
 
 export default function Dashboard() {
   const { properties } = useProperties();
@@ -63,6 +64,8 @@ export default function Dashboard() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <TrialExpiringBanner />
+        
         <div>
           <h1 className="text-3xl font-bold">Dashboard</h1>
           <p className="text-muted-foreground">Visão geral do seu negócio</p>

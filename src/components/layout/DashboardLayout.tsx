@@ -13,8 +13,10 @@ import {
   LogOut
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useLogout } from "@/hooks/useLogout";
+import { usePlanLimits } from "@/hooks/usePlanLimits";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: Home },
@@ -34,6 +36,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const { logout } = useLogout();
+  const { data: limits } = usePlanLimits();
 
   return (
     <div className="min-h-screen bg-secondary">
@@ -79,6 +82,17 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               })}
             </nav>
             <div className="p-4">
+              {limits && (
+                <div className="mb-4 px-3 py-2 bg-primary/10 rounded-md">
+                  <p className="text-xs text-muted-foreground">Plano Atual</p>
+                  <p className="font-semibold text-sm flex items-center gap-2">
+                    {limits.plan_name}
+                    {limits.is_trial && (
+                      <Badge variant="secondary" className="text-xs">Trial</Badge>
+                    )}
+                  </p>
+                </div>
+              )}
               <Button 
                 variant="ghost" 
                 className="w-full justify-start text-sidebar-foreground"
@@ -121,6 +135,17 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             })}
           </nav>
           <div className="p-4 border-t border-sidebar-border">
+            {limits && (
+              <div className="mb-4 px-3 py-2 bg-primary/10 rounded-md">
+                <p className="text-xs text-muted-foreground">Plano Atual</p>
+                <p className="font-semibold text-sm flex items-center gap-2">
+                  {limits.plan_name}
+                  {limits.is_trial && (
+                    <Badge variant="secondary" className="text-xs">Trial</Badge>
+                  )}
+                </p>
+              </div>
+            )}
             <Button 
               variant="ghost" 
               className="w-full justify-start text-sidebar-foreground"

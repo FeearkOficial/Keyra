@@ -50,6 +50,18 @@ export function useSubscription() {
         expiresAt.setFullYear(expiresAt.getFullYear() + 1);
       }
 
+      // Check if it's a Demo plan (trial_ends_at should be null for paid plans)
+      const { data: planData } = await supabase
+        .from("plans")
+        .select("name")
+        .eq("id", planId)
+        .single();
+      
+      const isDemo = planData?.name === "Demo";
+      const trialEndsAt = isDemo 
+        ? new Date(Date.now() + 2 * 24 * 60 * 60 * 1000) // +2 days
+        : null;
+
       // Check if subscription exists
       const { data: existingSubscription } = await supabase
         .from("subscriptions")
@@ -66,6 +78,7 @@ export function useSubscription() {
             status: "active",
             started_at: startedAt.toISOString(),
             expires_at: expiresAt.toISOString(),
+            trial_ends_at: trialEndsAt?.toISOString() || null,
           })
           .eq("id", existingSubscription.id)
           .select()
@@ -83,6 +96,7 @@ export function useSubscription() {
             status: "active",
             started_at: startedAt.toISOString(),
             expires_at: expiresAt.toISOString(),
+            trial_ends_at: trialEndsAt?.toISOString() || null,
           })
           .select()
           .single();

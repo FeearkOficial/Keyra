@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_logs: {
+        Row: {
+          action: string
+          company_id: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          metadata: Json | null
+          new_data: Json | null
+          old_data: Json | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          company_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          metadata?: Json | null
+          new_data?: Json | null
+          old_data?: Json | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          company_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          metadata?: Json | null
+          new_data?: Json | null
+          old_data?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       clients: {
         Row: {
           address: string | null
@@ -464,6 +503,7 @@ export type Database = {
           plan_id: string
           started_at: string
           status: string
+          trial_ends_at: string | null
         }
         Insert: {
           company_id: string
@@ -473,6 +513,7 @@ export type Database = {
           plan_id: string
           started_at?: string
           status: string
+          trial_ends_at?: string | null
         }
         Update: {
           company_id?: string
@@ -482,6 +523,7 @@ export type Database = {
           plan_id?: string
           started_at?: string
           status?: string
+          trial_ends_at?: string | null
         }
         Relationships: [
           {
@@ -526,12 +568,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_current_plan_limits: {
+        Args: { _company_id: string }
+        Returns: {
+          ai_credits_monthly: number
+          is_trial: boolean
+          max_properties: number
+          max_users: number
+          plan_name: string
+        }[]
+      }
       get_user_company_id: { Args: { _user_id: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_subscription_active: {
+        Args: { _company_id: string }
         Returns: boolean
       }
     }

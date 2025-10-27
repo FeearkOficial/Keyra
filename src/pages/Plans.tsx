@@ -51,10 +51,22 @@ export default function Plans() {
 
   const handleSelectPlan = async (planId: string, interval: string) => {
     try {
-      await createOrUpdateSubscription.mutateAsync({ planId, interval });
-      setTimeout(() => {
-        navigate("/settings");
-      }, 1500);
+      // Check if this is an upgrade or downgrade
+      const currentPlanPrice = subscription?.plans?.price_cents || 0;
+      const selectedPlan = plans.find(p => p.id === planId);
+      
+      if (!selectedPlan) return;
+
+      // Permitir upgrades automaticamente
+      if (selectedPlan.price_cents >= currentPlanPrice) {
+        await createOrUpdateSubscription.mutateAsync({ planId, interval });
+        setTimeout(() => {
+          navigate("/settings");
+        }, 1500);
+      } else {
+        // Downgrade requer ação manual (futuro: painel admin)
+        toast.error("Downgrade de plano deve ser feito através do suporte");
+      }
     } catch (error) {
       console.error("Error selecting plan:", error);
     }
@@ -87,20 +99,25 @@ export default function Plans() {
         </div>
 
         <div className="grid md:grid-cols-3 gap-8 mb-8">
-          {plans.map((plan) => (
-            <Card key={plan.id} className={plan.name === "Pro" ? "border-primary shadow-lg" : ""}>
-              <CardHeader>
-                {plan.name === "Pro" && (
-                  <Badge className="w-fit mb-2">Mais Popular</Badge>
-                )}
-                <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                <CardDescription>
-                  <span className="text-3xl font-bold text-foreground">
-                    {formatPrice(plan.price_cents)}
-                  </span>
-                  /{plan.interval === "month" ? "mês" : "ano"}
-                </CardDescription>
-              </CardHeader>
+          {plans.map((plan) => {
+            const currentPlanPrice = subscription?.plans?.price_cents || 0;
+            const canUpgrade = plan.price_cents > currentPlanPrice;
+            const isCurrentPlan = subscription?.plan_id === plan.id;
+            
+            return (
+              <Card key={plan.id} className={plan.name === "Pro" ? "border-primary shadow-lg" : ""}>
+                <CardHeader>
+                  {plan.name === "Pro" && (
+                    <Badge className="w-fit mb-2">Mais Popular</Badge>
+                  )}
+                  <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                  <CardDescription>
+                    <span className="text-3xl font-bold text-foreground">
+                      {formatPrice(plan.price_cents)}
+                    </span>
+                    /{plan.interval === "month" ? "mês" : "ano"}
+                  </CardDescription>
+                </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
@@ -135,22 +152,27 @@ export default function Plans() {
               </CardContent>
               <CardFooter>
                 <Button
-                  className="w-full gradient-primary shadow-primary"
+                  className="w-full"
                   onClick={() => handleSelectPlan(plan.id, plan.interval)}
                   disabled={
                     createOrUpdateSubscription.isPending ||
-                    (subscription?.plan_id === plan.id)
+                    isCurrentPlan ||
+                    (!canUpgrade && !isCurrentPlan)
                   }
+                  variant={isCurrentPlan ? "outline" : "default"}
                 >
-                  {subscription?.plan_id === plan.id
+                  {isCurrentPlan
                     ? "Plano Atual"
                     : createOrUpdateSubscription.isPending
                     ? "Processando..."
-                    : `Selecionar ${plan.name}`}
+                    : canUpgrade || currentPlanPrice === 0
+                    ? `Fazer Upgrade para ${plan.name}`
+                    : "Requer Downgrade Manual"}
                 </Button>
               </CardFooter>
             </Card>
-          ))}
+          );
+          })}
         </div>
 
         <div className="text-center">

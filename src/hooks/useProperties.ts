@@ -24,6 +24,25 @@ export function useProperties() {
 
   const createMutation = useMutation({
     mutationFn: async (property: TablesInsert<"properties">) => {
+      // Verificar limites antes de criar
+      if (company?.id) {
+        const { data: limits } = await supabase
+          .rpc("get_current_plan_limits", { _company_id: company.id });
+
+        if (limits && limits[0]) {
+          const { count } = await supabase
+            .from("properties")
+            .select("id", { count: "exact", head: true })
+            .eq("company_id", company.id);
+
+          if (count !== null && count >= limits[0].max_properties) {
+            throw new Error(
+              `Você atingiu o limite de ${limits[0].max_properties} imóveis do plano ${limits[0].plan_name}. Faça upgrade para adicionar mais.`
+            );
+          }
+        }
+      }
+
       const { data, error } = await supabase
         .from("properties")
         .insert(property)
