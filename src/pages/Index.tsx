@@ -1,7 +1,15 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Building2, Users, FileText, BarChart3, Shield, CheckCircle2, ArrowRight } from "lucide-react";
+import {
+  Building2,
+  Users,
+  FileText,
+  BarChart3,
+  Shield,
+  CheckCircle2,
+  ArrowRight,
+} from "lucide-react";
 import heroImage from "@/assets/hero-real-estate.jpg";
 import Footer from "@/components/Footer";
 
@@ -126,7 +134,11 @@ export default function Index() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 gradient-hero opacity-90" />
         <div className="absolute inset-0">
-          <img src={heroImage} alt="Modern Real Estate" className="w-full h-full object-cover opacity-20" />
+          <img
+            src={heroImage}
+            alt="Modern Real Estate"
+            className="w-full h-full object-cover opacity-20"
+          />
         </div>
         <div className="relative container mx-auto px-4 py-24 md:py-32">
           <div className="max-w-3xl mx-auto text-center text-white">
@@ -197,13 +209,12 @@ export default function Index() {
                     : "hover:border-primary/40 hover:shadow-md"
                 }`}
               >
-                {/* *** CORREÇÃO APLICADA AQUI ***
-                  Adicionado "w-max" ao div para forçar 
-                  a largura máxima do conteúdo.
+                {/* *** CORREÇÃO DUPLA APLICADA ***
+                  Adicionado "w-max" ao div E "whitespace-nowrap" ao span.
                 */}
                 {plan.highlighted && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-max">
-                    <span className="gradient-primary px-4 py-1 rounded-full text-sm text-white font-medium shadow-primary">
+                    <span className="gradient-primary px-4 py-1 rounded-full text-sm text-white font-medium shadow-primary whitespace-nowrap">
                       Mais Popular
                     </span>
                   </div>
@@ -239,7 +250,7 @@ export default function Index() {
                           <CheckCircle2 className="h-4 w-4 text-success" />
                           <span>{feature}</span>
                         </li>
-                      ))}
+))}
                     </ul>
                   </div>
 
@@ -253,7 +264,9 @@ export default function Index() {
                   )}
 
                   <Button
-                    className={`w-full mt-6 ${plan.highlighted ? "gradient-primary shadow-primary" : ""}`}
+                    className={`w-full mt-6 ${
+                      plan.highlighted ? "gradient-primary shadow-primary" : ""
+                    }`}
                     variant={plan.highlighted ? "default" : "outline"}
                     asChild
                   >
@@ -271,11 +284,17 @@ export default function Index() {
         <div className="container mx-auto px-4">
           <Card className="gradient-hero overflow-hidden">
             <CardContent className="p-12 md:p-16 text-center text-white">
-              <h2 className="text-4xl md:text-5xl font-bold mb-4">Pronto para revolucionar sua imobiliária?</h2>
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">
+                Pronto para revolucionar sua imobiliária?
+              </h2>
               <p className="text-xl mb-8 text-white/90 max-w-2xl mx-auto">
                 Junte-se a centenas de imobiliárias que já transformaram sua gestão com a Rede Corretor
               </p>
-              <Button size="lg" className="bg-white text-primary hover:bg-white/90 shadow-xl" asChild>
+              <Button
+                size="lg"
+                className="bg-white text-primary hover:bg-white/90 shadow-xl"
+                asChild
+              >
                 <Link to="/auth?mode=register">
                   Começar Gratuitamente
                   <ArrowRight className="ml-2 h-5 w-5" />
