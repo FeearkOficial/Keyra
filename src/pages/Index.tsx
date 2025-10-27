@@ -211,7 +211,7 @@ export default function Index() {
               >
                 {plan.highlighted && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                    <span className="gradient-primary px-4 py-1 rounded-full text-sm text-white font-medium shadow-primary">
+                    <span className="gradient-primary px-4 py-1 rounded-full text-sm text-white font-medium shadow-primary whitespace-nowrap">
                       Mais Popular
                     </span>
                   </div>
