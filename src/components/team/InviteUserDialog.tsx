@@ -8,21 +8,27 @@ import { useTeamMembers } from "@/hooks/useTeamMembers";
 import { TEAM_PROFILES } from "@/lib/team-profiles";
 import { z } from "zod";
 
-const inviteSchema = z.object({
+const createUserSchema = z.object({
   email: z.string().email("E-mail inválido"),
+  password: z.string().min(8, "Senha deve ter no mínimo 8 caracteres"),
   fullName: z.string().min(2, "Nome muito curto"),
   role: z.string(),
+  admissionDate: z.string().optional(),
+  dismissalDate: z.string().optional(),
 });
 
 export function InviteUserDialog({ open, onOpenChange }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { inviteUser } = useTeamMembers();
+  const { createUser } = useTeamMembers();
   const [formData, setFormData] = useState({
     email: "",
+    password: "",
     fullName: "",
     role: "Corretor",
+    admissionDate: "",
+    dismissalDate: "",
   });
   const [error, setError] = useState("");
 
@@ -31,22 +37,29 @@ export function InviteUserDialog({ open, onOpenChange }: {
     setError("");
     
     try {
-      inviteSchema.parse(formData);
+      createUserSchema.parse(formData);
       
       const selectedProfile = TEAM_PROFILES[formData.role as keyof typeof TEAM_PROFILES];
       
-      await inviteUser.mutateAsync({
+      await createUser.mutateAsync({
         ...formData,
         permissions: selectedProfile.permissions,
       });
       
       onOpenChange(false);
-      setFormData({ email: "", fullName: "", role: "Corretor" });
+      setFormData({ 
+        email: "", 
+        password: "",
+        fullName: "", 
+        role: "Corretor",
+        admissionDate: "",
+        dismissalDate: "",
+      });
     } catch (err: any) {
       if (err instanceof z.ZodError) {
         setError(err.errors[0].message);
       } else {
-        setError(err.message || "Erro ao enviar convite");
+        setError(err.message || "Erro ao criar usuário");
       }
     }
   };
@@ -55,9 +68,9 @@ export function InviteUserDialog({ open, onOpenChange }: {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Convidar Membro da Equipe</DialogTitle>
+          <DialogTitle>Criar Novo Usuário</DialogTitle>
           <DialogDescription>
-            O novo membro receberá um e-mail com instruções para criar sua conta.
+            Preencha os dados para criar um novo membro da equipe. O usuário poderá fazer login imediatamente.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -83,6 +96,41 @@ export function InviteUserDialog({ open, onOpenChange }: {
               placeholder="joao@exemplo.com"
               required
             />
+          </div>
+          <div>
+            <Label>Senha</Label>
+            <Input
+              type="password"
+              value={formData.password}
+              onChange={(e) =>
+                setFormData({ ...formData, password: e.target.value })
+              }
+              placeholder="Mínimo 8 caracteres"
+              required
+              minLength={8}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>Data de Admissão</Label>
+              <Input
+                type="date"
+                value={formData.admissionDate}
+                onChange={(e) =>
+                  setFormData({ ...formData, admissionDate: e.target.value })
+                }
+              />
+            </div>
+            <div>
+              <Label>Data de Demissão</Label>
+              <Input
+                type="date"
+                value={formData.dismissalDate}
+                onChange={(e) =>
+                  setFormData({ ...formData, dismissalDate: e.target.value })
+                }
+              />
+            </div>
           </div>
           <div>
             <Label>Perfil</Label>
@@ -114,8 +162,8 @@ export function InviteUserDialog({ open, onOpenChange }: {
             <p className="text-sm text-destructive">{error}</p>
           )}
 
-          <Button type="submit" className="w-full" disabled={inviteUser.isPending}>
-            {inviteUser.isPending ? "Enviando..." : "Enviar Convite"}
+          <Button type="submit" className="w-full" disabled={createUser.isPending}>
+            {createUser.isPending ? "Criando..." : "Criar Usuário"}
           </Button>
         </form>
       </DialogContent>

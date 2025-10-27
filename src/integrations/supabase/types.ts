@@ -384,9 +384,11 @@ export type Database = {
       }
       profiles: {
         Row: {
+          admission_date: string | null
           avatar_url: string | null
           company_id: string | null
           created_at: string
+          dismissal_date: string | null
           full_name: string | null
           phone: string | null
           role: string | null
@@ -394,9 +396,11 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          admission_date?: string | null
           avatar_url?: string | null
           company_id?: string | null
           created_at?: string
+          dismissal_date?: string | null
           full_name?: string | null
           phone?: string | null
           role?: string | null
@@ -404,9 +408,11 @@ export type Database = {
           user_id: string
         }
         Update: {
+          admission_date?: string | null
           avatar_url?: string | null
           company_id?: string | null
           created_at?: string
+          dismissal_date?: string | null
           full_name?: string | null
           phone?: string | null
           role?: string | null
@@ -583,6 +589,33 @@ export type Database = {
           },
         ]
       }
+      user_permissions: {
+        Row: {
+          created_at: string
+          id: string
+          module: string
+          permissions: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          module: string
+          permissions?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          module?: string
+          permissions?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -609,6 +642,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_user_limit: { Args: { _company_id: string }; Returns: boolean }
       get_current_plan_limits: {
         Args: { _company_id: string }
         Returns: {
@@ -620,6 +654,10 @@ export type Database = {
         }[]
       }
       get_user_company_id: { Args: { _user_id: string }; Returns: string }
+      get_user_permissions: {
+        Args: { _module: string; _user_id: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

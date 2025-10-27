@@ -1,0 +1,200 @@
+import { useState, useEffect } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useTeamMembers, TeamMember } from "@/hooks/useTeamMembers";
+import { TEAM_PROFILES } from "@/lib/team-profiles";
+import { z } from "zod";
+
+const updateUserSchema = z.object({
+  fullName: z.string().min(2, "Nome muito curto"),
+  password: z.string().min(8, "Senha deve ter no mínimo 8 caracteres").optional().or(z.literal("")),
+  role: z.string(),
+  admissionDate: z.string().optional(),
+  dismissalDate: z.string().optional(),
+});
+
+export function EditUserDialog({ 
+  open, 
+  onOpenChange,
+  user 
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  user: TeamMember | null;
+}) {
+  const { updateUser } = useTeamMembers();
+  const [formData, setFormData] = useState({
+    fullName: "",
+    password: "",
+    role: "Corretor",
+    admissionDate: "",
+    dismissalDate: "",
+  });
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        fullName: user.full_name,
+        password: "",
+        role: user.role,
+        admissionDate: "",
+        dismissalDate: "",
+      });
+    }
+  }, [user]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    
+    if (!user) return;
+    
+    try {
+      updateUserSchema.parse(formData);
+      
+      const selectedProfile = TEAM_PROFILES[formData.role as keyof typeof TEAM_PROFILES];
+      
+      const updateData: any = {
+        userId: user.user_id,
+        fullName: formData.fullName,
+        role: formData.role,
+        permissions: selectedProfile.permissions,
+        admissionDate: formData.admissionDate || undefined,
+        dismissalDate: formData.dismissalDate || undefined,
+      };
+
+      // Só inclui senha se foi preenchida
+      if (formData.password) {
+        updateData.password = formData.password;
+      }
+      
+      await updateUser.mutateAsync(updateData);
+      
+      onOpenChange(false);
+      setFormData({ 
+        fullName: "",
+        password: "",
+        role: "Corretor",
+        admissionDate: "",
+        dismissalDate: "",
+      });
+    } catch (err: any) {
+      if (err instanceof z.ZodError) {
+        setError(err.errors[0].message);
+      } else {
+        setError(err.message || "Erro ao atualizar usuário");
+      }
+    }
+  };
+
+  if (!user) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Editar Usuário</DialogTitle>
+          <DialogDescription>
+            Atualize os dados do membro da equipe. Deixe a senha em branco para não alterá-la.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <Label>Nome Completo</Label>
+            <Input
+              value={formData.fullName}
+              onChange={(e) =>
+                setFormData({ ...formData, fullName: e.target.value })
+              }
+              placeholder="João Silva"
+              required
+            />
+          </div>
+          <div>
+            <Label>E-mail</Label>
+            <Input
+              type="email"
+              value={user.email}
+              disabled
+              className="bg-muted cursor-not-allowed"
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              O e-mail não pode ser alterado
+            </p>
+          </div>
+          <div>
+            <Label>Nova Senha (opcional)</Label>
+            <Input
+              type="password"
+              value={formData.password}
+              onChange={(e) =>
+                setFormData({ ...formData, password: e.target.value })
+              }
+              placeholder="Deixe em branco para não alterar"
+              minLength={8}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>Data de Admissão</Label>
+              <Input
+                type="date"
+                value={formData.admissionDate}
+                onChange={(e) =>
+                  setFormData({ ...formData, admissionDate: e.target.value })
+                }
+              />
+            </div>
+            <div>
+              <Label>Data de Demissão</Label>
+              <Input
+                type="date"
+                value={formData.dismissalDate}
+                onChange={(e) =>
+                  setFormData({ ...formData, dismissalDate: e.target.value })
+                }
+              />
+            </div>
+          </div>
+          <div>
+            <Label>Perfil</Label>
+            <Select
+              value={formData.role}
+              onValueChange={(value) =>
+                setFormData({ ...formData, role: value })
+              }
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(TEAM_PROFILES).map(([name, profile]) => (
+                  <SelectItem key={name} value={name}>
+                    <div className="flex flex-col">
+                      <span>{name}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {profile.description}
+                      </span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {error && (
+            <p className="text-sm text-destructive">{error}</p>
+          )}
+
+          <Button type="submit" className="w-full" disabled={updateUser.isPending}>
+            {updateUser.isPending ? "Salvando..." : "Salvar Alterações"}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

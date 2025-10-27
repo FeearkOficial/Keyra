@@ -5,9 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { UserPlus, MoreVertical, Mail } from "lucide-react";
-import { useTeamMembers } from "@/hooks/useTeamMembers";
+import { useTeamMembers, TeamMember } from "@/hooks/useTeamMembers";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { InviteUserDialog } from "@/components/team/InviteUserDialog";
+import { EditUserDialog } from "@/components/team/EditUserDialog";
 import { LimitReachedDialog } from "@/components/LimitReachedDialog";
 import {
   DropdownMenu,
@@ -33,6 +34,7 @@ export default function TeamManagement() {
   const [showInviteDialog, setShowInviteDialog] = useState(false);
   const [showLimitDialog, setShowLimitDialog] = useState(false);
   const [userToRemove, setUserToRemove] = useState<string | null>(null);
+  const [userToEdit, setUserToEdit] = useState<TeamMember | null>(null);
 
   const handleAddUser = () => {
     const currentCount = members?.length || 0;
@@ -115,6 +117,11 @@ export default function TeamManagement() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
+                            onClick={() => setUserToEdit(member)}
+                          >
+                            Editar Perfil
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
                             className="text-destructive"
                             onClick={() => setUserToRemove(member.user_id)}
                           >
@@ -138,6 +145,12 @@ export default function TeamManagement() {
         <InviteUserDialog
           open={showInviteDialog}
           onOpenChange={setShowInviteDialog}
+        />
+
+        <EditUserDialog
+          open={!!userToEdit}
+          onOpenChange={(open) => !open && setUserToEdit(null)}
+          user={userToEdit}
         />
 
         <LimitReachedDialog

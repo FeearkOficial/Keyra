@@ -31,15 +31,18 @@ export function useTeamMembers() {
     staleTime: 1000 * 60 * 5,
   });
 
-  const inviteUser = useMutation({
+  const createUser = useMutation({
     mutationFn: async (data: {
       email: string;
+      password: string;
       fullName: string;
       role: string;
       permissions: any;
+      admissionDate?: string;
+      dismissalDate?: string;
     }) => {
       const { data: result, error } = await supabase.functions.invoke(
-        "invite-user",
+        "create-user",
         { body: data }
       );
 
@@ -48,11 +51,37 @@ export function useTeamMembers() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["team-members"] });
-      queryClient.invalidateQueries({ queryKey: ["invitations"] });
-      toast.success("Convite enviado com sucesso!");
+      toast.success("Usuário criado com sucesso!");
     },
     onError: (error: any) => {
-      toast.error(error.message || "Erro ao enviar convite");
+      toast.error(error.message || "Erro ao criar usuário");
+    },
+  });
+
+  const updateUser = useMutation({
+    mutationFn: async (data: {
+      userId: string;
+      fullName?: string;
+      password?: string;
+      role?: string;
+      permissions?: any;
+      admissionDate?: string;
+      dismissalDate?: string;
+    }) => {
+      const { data: result, error } = await supabase.functions.invoke(
+        "update-user",
+        { body: data }
+      );
+
+      if (error) throw error;
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["team-members"] });
+      toast.success("Usuário atualizado com sucesso!");
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Erro ao atualizar usuário");
     },
   });
 
@@ -76,7 +105,8 @@ export function useTeamMembers() {
 
   return {
     ...query,
-    inviteUser,
+    createUser,
+    updateUser,
     removeUser,
   };
 }
