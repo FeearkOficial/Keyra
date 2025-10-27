@@ -209,11 +209,12 @@ export default function Index() {
                     : "hover:border-primary/40 hover:shadow-md"
                 }`}
               >
-                {/* *** CORREÇÃO DUPLA APLICADA ***
-                  Adicionado "w-max" ao div E "whitespace-nowrap" ao span.
+                {/* *** CORREÇÃO APLICADA AQUI ***
+                  Alterado de "-top-4" para "-top-3" para descer a tag.
+                  (Também mantive as correções anteriores "w-max" e "whitespace-nowrap")
                 */}
                 {plan.highlighted && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-max">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-max">
                     <span className="gradient-primary px-4 py-1 rounded-full text-sm text-white font-medium shadow-primary whitespace-nowrap">
                       Mais Popular
                     </span>
@@ -299,7 +300,7 @@ export default function Index() {
                   Começar Gratuitamente
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
-              </Button>
+              </B>
             </CardContent>
           </Card>
         </div>
