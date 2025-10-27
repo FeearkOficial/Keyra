@@ -14,6 +14,7 @@ const updateUserSchema = z.object({
   roleId: z.string().min(1, "Cargo é obrigatório"),
   admissionDate: z.string().optional(),
   dismissalDate: z.string().optional(),
+  fixedSalary: z.number().min(0, "Salário não pode ser negativo").optional(),
 });
 
 export function EditUserDialog({ 
@@ -33,6 +34,7 @@ export function EditUserDialog({
     roleId: "",
     admissionDate: "",
     dismissalDate: "",
+    fixedSalary: 0,
   });
   const [error, setError] = useState("");
 
@@ -44,6 +46,7 @@ export function EditUserDialog({
         roleId: user.role_id || "",
         admissionDate: "",
         dismissalDate: "",
+        fixedSalary: 0,
       });
     }
   }, [user]);
@@ -63,6 +66,7 @@ export function EditUserDialog({
         roleId: formData.roleId,
         admissionDate: formData.admissionDate || undefined,
         dismissalDate: formData.dismissalDate || undefined,
+        fixedSalaryCents: Math.round((formData.fixedSalary || 0) * 100),
       };
 
       // Se data de demissão foi preenchida, inativar usuário
@@ -84,6 +88,7 @@ export function EditUserDialog({
         roleId: "",
         admissionDate: "",
         dismissalDate: "",
+        fixedSalary: 0,
       });
     } catch (err: any) {
       if (err instanceof z.ZodError) {
@@ -189,6 +194,23 @@ export function EditUserDialog({
                 ))}
               </SelectContent>
             </Select>
+          </div>
+          
+          <div>
+            <Label>Salário Fixo (R$)</Label>
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              value={formData.fixedSalary}
+              onChange={(e) =>
+                setFormData({ ...formData, fixedSalary: parseFloat(e.target.value) || 0 })
+              }
+              placeholder="0,00"
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              Salário fixo mensal do colaborador
+            </p>
           </div>
 
           {error && (

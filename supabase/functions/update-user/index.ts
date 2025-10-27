@@ -13,6 +13,7 @@ interface UpdateUserRequest {
   roleId?: string;
   admissionDate?: string;
   dismissalDate?: string;
+  fixedSalaryCents?: number;
 }
 
 serve(async (req) => {
@@ -21,7 +22,7 @@ serve(async (req) => {
   }
 
   try {
-    const { userId, fullName, password, roleId, admissionDate, dismissalDate }: UpdateUserRequest = await req.json();
+    const { userId, fullName, password, roleId, admissionDate, dismissalDate, fixedSalaryCents }: UpdateUserRequest = await req.json();
 
     if (!userId) {
       return new Response(JSON.stringify({ error: 'ID do usuário é obrigatório' }), {
@@ -52,6 +53,7 @@ serve(async (req) => {
     if (roleId) updateData.role_id = roleId;
     if (admissionDate !== undefined) updateData.admission_date = admissionDate || null;
     if (dismissalDate !== undefined) updateData.dismissal_date = dismissalDate || null;
+    if (fixedSalaryCents !== undefined) updateData.fixed_salary_cents = fixedSalaryCents;
 
     const { error: profileError } = await supabase.from('profiles').update(updateData).eq('user_id', userId);
     if (profileError) throw profileError;

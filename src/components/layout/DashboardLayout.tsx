@@ -29,6 +29,7 @@ const navigation = [
   { name: "Clientes", href: "/clients", icon: Users },
   { name: "Contratos", href: "/contracts", icon: FileText },
   { name: "Financeiro", href: "/financial", icon: DollarSign },
+  { name: "Folha de Pagamento", href: "/payroll", icon: DollarSign },
   { name: "Relatórios", href: "/reports", icon: BarChart3 },
   { name: "Equipe", href: "/team", icon: Users },
   { name: "Configurações", href: "/settings", icon: Settings },
@@ -131,6 +132,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               const isActive = location.pathname === item.href;
               const showBadge = 
                 (item.href === "/financial" && !hasFinancial) ||
+                (item.href === "/payroll" && !hasFinancial) ||
                 (item.href === "/reports" && !hasReportsAdvanced);
               
               return (

@@ -29,6 +29,8 @@ import TeamManagement from "./pages/TeamManagement";
 import RolesManagement from "./pages/RolesManagement";
 import AcceptInvitation from "./pages/AcceptInvitation";
 import ClientPortal from "./pages/ClientPortal";
+import Payroll from "./pages/Payroll";
+import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -57,10 +59,12 @@ const App = () => (
             <Route path="/clients/:clientId" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><ClientDetails /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/contracts" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Contracts /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/financial" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Financial /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
+            <Route path="/payroll" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Payroll /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Reports /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/team" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><TeamManagement /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/settings/roles" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><RolesManagement /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Settings /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
+            <Route path="/about" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><About /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/client-portal" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><ClientPortal /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

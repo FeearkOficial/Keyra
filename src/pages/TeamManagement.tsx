@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRoles } from "@/hooks/useRoles";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -31,10 +32,12 @@ import {
 export default function TeamManagement() {
   const { data: members, isLoading, removeUser, toggleUserStatus } = useTeamMembers();
   const { data: limits } = usePlanLimits();
+  const { data: roles = [] } = useRoles();
   const [showInviteDialog, setShowInviteDialog] = useState(false);
   const [showLimitDialog, setShowLimitDialog] = useState(false);
   const [userToRemove, setUserToRemove] = useState<string | null>(null);
   const [userToEdit, setUserToEdit] = useState<TeamMember | null>(null);
+  const [roleFilter, setRoleFilter] = useState<string>("all");
 
   const handleAddUser = () => {
     const currentCount = members?.length || 0;
@@ -62,6 +65,11 @@ export default function TeamManagement() {
     });
   };
 
+  const filteredMembers = members?.filter((m) => {
+    if (roleFilter === "all") return true;
+    return m.role_id === roleFilter;
+  });
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -80,21 +88,37 @@ export default function TeamManagement() {
 
         <Card>
           <CardHeader>
-            <CardTitle>
-              Membros da Equipe ({members?.length || 0}/{limits?.max_users || 1})
-            </CardTitle>
-            <CardDescription>
-              {limits?.plan_name && `Plano atual: ${limits.plan_name}`}
-            </CardDescription>
+            <div className="flex justify-between items-center">
+              <div>
+                <CardTitle>
+                  Membros da Equipe ({filteredMembers?.length || 0}/{members?.length || 0})
+                </CardTitle>
+                <CardDescription>
+                  {limits?.plan_name && `Plano atual: ${limits.plan_name}`}
+                </CardDescription>
+              </div>
+              <select
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value)}
+                className="px-3 py-2 border rounded-md bg-background"
+              >
+                <option value="all">Todos os cargos</option>
+                {roles.map((role) => (
+                  <option key={role.id} value={role.id}>
+                    {role.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </CardHeader>
           <CardContent>
             {isLoading ? (
               <div className="flex justify-center p-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
               </div>
-            ) : members && members.length > 0 ? (
+            ) : filteredMembers && filteredMembers.length > 0 ? (
               <div className="space-y-4">
-                {members.map((member) => (
+                {filteredMembers.map((member) => (
                   <div
                     key={member.user_id}
                     className={`flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors ${
