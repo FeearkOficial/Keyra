@@ -121,7 +121,7 @@ export default function Index() {
             </h1>
             <p className="text-xl md:text-2xl mb-8 text-white/90">
               Transforme sua imobiliária com tecnologia de ponta. Gerencie imóveis, clientes e contratos em uma
-              plataforma completa com IA integrada.
+              plataforma completa.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-white text-primary hover:bg-white/90 shadow-xl" asChild>
