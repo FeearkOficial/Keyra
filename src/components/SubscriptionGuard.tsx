@@ -7,7 +7,7 @@ interface SubscriptionGuardProps {
 }
 
 export function SubscriptionGuard({ children }: SubscriptionGuardProps) {
-  const { data: status, isLoading } = useSubscriptionStatus();
+  const { data: status, isLoading, error } = useSubscriptionStatus();
 
   if (isLoading) {
     return (
@@ -17,8 +17,8 @@ export function SubscriptionGuard({ children }: SubscriptionGuardProps) {
     );
   }
 
-  // Se subscription não está ativa, redirecionar para página de bloqueio
-  if (status && !status.isActive) {
+  // Se houve erro ou subscription não está ativa, bloquear
+  if (error || !status || !status.isActive) {
     return <Navigate to="/subscription-expired" replace />;
   }
 

@@ -39,6 +39,7 @@ export default function Plans() {
         .from("plans")
         .select("*")
         .eq("active", true)
+        .neq("name", "Demo")
         .order("price_cents");
 
       if (error) throw error;

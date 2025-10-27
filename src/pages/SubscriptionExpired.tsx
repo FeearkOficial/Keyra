@@ -18,12 +18,14 @@ export default function SubscriptionExpired() {
             <AlertCircle className="h-6 w-6 text-destructive" />
           </div>
           <CardTitle className="text-2xl">
-            {limits?.is_trial ? "Período de Teste Expirado" : "Assinatura Expirada"}
+            {limits?.is_trial 
+              ? "Seu período de teste expirou" 
+              : "Sua assinatura expirou"}
           </CardTitle>
           <CardDescription>
             {limits?.is_trial
-              ? "Seu período de teste de 2 dias terminou. Escolha um plano para continuar aproveitando todos os recursos."
-              : "Sua assinatura expirou. Renove ou escolha um novo plano para continuar."}
+              ? "Para continuar usando o sistema, escolha um plano pago abaixo."
+              : "Para reativar seu acesso, renove sua assinatura."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
