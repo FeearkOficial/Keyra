@@ -44,10 +44,11 @@ export function EditUserDialog({
         fullName: user.full_name,
         password: "",
         roleId: user.role_id || "",
-        admissionDate: "",
-        dismissalDate: "",
-        fixedSalary: 0,
+        admissionDate: user.admission_date || "",
+        dismissalDate: user.dismissal_date || "",
+        fixedSalary: user.fixed_salary_cents ? user.fixed_salary_cents / 100 : 0,
       });
+      setError(null);
     }
   }, [user]);
 

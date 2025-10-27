@@ -3,18 +3,33 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTeamPayroll } from "@/hooks/usePayrollCalculation";
 import { Button } from "@/components/ui/button";
-import { Download, DollarSign, Users, TrendingUp, Calendar } from "lucide-react";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Download, DollarSign, Users, TrendingUp, Calendar, Edit, Plus } from "lucide-react";
 import { format, startOfMonth, endOfMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { FeatureGuard } from "@/components/FeatureGuard";
-import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { BenefitsDialog } from "@/components/payroll/BenefitsDialog";
+import { EditSalaryDialog } from "@/components/payroll/EditSalaryDialog";
 
 export default function Payroll() {
   const [dateRange, setDateRange] = useState({
     from: startOfMonth(new Date()),
     to: endOfMonth(new Date()),
   });
+
+  const [benefitsDialog, setBenefitsDialog] = useState<{
+    open: boolean;
+    userId: string;
+    userName: string;
+  }>({ open: false, userId: "", userName: "" });
+
+  const [editSalaryDialog, setEditSalaryDialog] = useState<{
+    open: boolean;
+    userId: string;
+    userName: string;
+    currentSalary: number;
+  }>({ open: false, userId: "", userName: "", currentSalary: 0 });
 
   const { data: payroll, isLoading } = useTeamPayroll(
     format(dateRange.from, "yyyy-MM-dd"),
@@ -153,6 +168,36 @@ export default function Payroll() {
                         </div>
                       </div>
 
+                      {/* Botões de Ação */}
+                      <div className="flex gap-2 mt-4">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setEditSalaryDialog({
+                            open: true,
+                            userId: member.user_id,
+                            userName: member.full_name,
+                            currentSalary: member.fixed_salary_cents || 0,
+                          })}
+                        >
+                          <Edit className="h-4 w-4 mr-1" />
+                          Editar Salário
+                        </Button>
+                        
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setBenefitsDialog({
+                            open: true,
+                            userId: member.user_id,
+                            userName: member.full_name,
+                          })}
+                        >
+                          <Plus className="h-4 w-4 mr-1" />
+                          Gerenciar Benefícios
+                        </Button>
+                      </div>
+
                       {/* Detalhamento de Contratos */}
                       {member.contract_details && Array.isArray(member.contract_details) && member.contract_details.length > 0 && (
                         <details className="mt-4">
@@ -184,6 +229,24 @@ export default function Payroll() {
               )}
             </CardContent>
           </Card>
+
+          {/* Dialogs */}
+          <BenefitsDialog
+            userId={benefitsDialog.userId}
+            userName={benefitsDialog.userName}
+            startDate={format(dateRange.from, "yyyy-MM-dd")}
+            endDate={format(dateRange.to, "yyyy-MM-dd")}
+            open={benefitsDialog.open}
+            onOpenChange={(open) => setBenefitsDialog({ ...benefitsDialog, open })}
+          />
+
+          <EditSalaryDialog
+            userId={editSalaryDialog.userId}
+            userName={editSalaryDialog.userName}
+            currentSalary={editSalaryDialog.currentSalary}
+            open={editSalaryDialog.open}
+            onOpenChange={(open) => setEditSalaryDialog({ ...editSalaryDialog, open })}
+          />
         </div>
       </DashboardLayout>
     </FeatureGuard>

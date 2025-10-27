@@ -466,6 +466,7 @@ export type Database = {
           company_id: string | null
           created_at: string
           dismissal_date: string | null
+          fixed_salary_cents: number | null
           full_name: string | null
           is_active: boolean
           phone: string | null
@@ -480,6 +481,7 @@ export type Database = {
           company_id?: string | null
           created_at?: string
           dismissal_date?: string | null
+          fixed_salary_cents?: number | null
           full_name?: string | null
           is_active?: boolean
           phone?: string | null
@@ -494,6 +496,7 @@ export type Database = {
           company_id?: string | null
           created_at?: string
           dismissal_date?: string | null
+          fixed_salary_cents?: number | null
           full_name?: string | null
           is_active?: boolean
           phone?: string | null
@@ -846,12 +849,16 @@ export type Database = {
       get_team_members: {
         Args: { _company_id: string }
         Returns: {
+          admission_date: string
           avatar_url: string
           created_at: string
+          dismissal_date: string
           email: string
+          fixed_salary_cents: number
           full_name: string
           is_active: boolean
           role: string
+          role_id: string
           user_id: string
         }[]
       }

@@ -12,6 +12,9 @@ export interface TeamMember {
   avatar_url?: string;
   created_at: string;
   is_active: boolean;
+  admission_date?: string;
+  dismissal_date?: string;
+  fixed_salary_cents?: number;
 }
 
 export function useTeamMembers() {
@@ -67,6 +70,7 @@ export function useTeamMembers() {
       roleId?: string;
       admissionDate?: string;
       dismissalDate?: string;
+      fixedSalaryCents?: number;
     }) => {
       const { data: result, error } = await supabase.functions.invoke(
         "update-user",
