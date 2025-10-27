@@ -14,6 +14,7 @@ import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
 import Properties from "./pages/Properties";
 import Clients from "./pages/Clients";
+import ClientDetails from "./pages/ClientDetails";
 import Contracts from "./pages/Contracts";
 import Financial from "./pages/Financial";
 import Reports from "./pages/Reports";
@@ -50,6 +51,7 @@ const App = () => (
             <Route path="/dashboard" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Dashboard /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/properties" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Properties /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/clients" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Clients /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
+            <Route path="/clients/:clientId" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><ClientDetails /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/contracts" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Contracts /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/financial" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Financial /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute><InactiveUserGuard><CompanyGate><SubscriptionGuard><Reports /></SubscriptionGuard></CompanyGate></InactiveUserGuard></ProtectedRoute>} />

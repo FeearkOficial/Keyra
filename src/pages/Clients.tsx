@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ClientDialog } from "@/components/clients/ClientDialog";
 
 export default function Clients() {
+  const navigate = useNavigate();
   const { clients, createClient, updateClient, isLoading } = useClients();
   const { data: company } = useCompany();
   const { user } = useAuth();
@@ -133,7 +135,11 @@ export default function Clients() {
                 </TableHeader>
                 <TableBody>
                   {filteredClients.map((client) => (
-                    <TableRow key={client.id}>
+                    <TableRow 
+                      key={client.id}
+                      className="cursor-pointer hover:bg-accent/50 transition-colors"
+                      onClick={() => navigate(`/clients/${client.id}`)}
+                    >
                       <TableCell className="font-medium">
                         <div className="flex items-center gap-2">
                           <User className="h-4 w-4 text-muted-foreground" />
@@ -169,7 +175,10 @@ export default function Clients() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => handleEditClient(client)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditClient(client);
+                          }}
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
