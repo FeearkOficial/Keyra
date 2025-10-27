@@ -186,6 +186,32 @@ export default function Settings() {
     return new Date(date).toLocaleDateString("pt-BR");
   };
 
+  const formatExpirationDate = (subscription: any) => {
+    const expirationDate = subscription.trial_ends_at || subscription.expires_at;
+    if (!expirationDate) return "Indeterminado";
+
+    const expDate = new Date(expirationDate);
+    const now = new Date();
+    const diffTime = expDate.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    // Para trials
+    if (subscription.trial_ends_at) {
+      if (diffDays < 0) return "Período de teste expirado";
+      if (diffDays === 0) return "Teste expira hoje";
+      if (diffDays === 1) return "Teste expira amanhã";
+      if (diffDays <= 7) return `Teste expira em ${diffDays} dias`;
+      return `Teste gratuito até ${formatDate(expirationDate)}`;
+    }
+
+    // Para planos pagos
+    if (diffDays < 0) return "Plano expirado";
+    if (diffDays === 0) return "Renova hoje";
+    if (diffDays === 1) return "Renova amanhã";
+    if (diffDays <= 30) return `Renova em ${diffDays} dias`;
+    return `Válido até ${formatDate(expirationDate)}`;
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -423,7 +449,7 @@ export default function Settings() {
                           Até {subscription.plans?.max_properties === 999999 ? "imóveis ilimitados" : `${subscription.plans?.max_properties} imóveis`} e {subscription.plans?.max_users} usuários
                         </p>
                         <p className="text-xs text-muted-foreground mt-1">
-                          Válido até: {formatDate(subscription.expires_at)}
+                          {formatExpirationDate(subscription)}
                         </p>
                       </div>
                       <div className="text-right">

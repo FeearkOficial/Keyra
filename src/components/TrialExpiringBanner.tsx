@@ -11,12 +11,14 @@ export function TrialExpiringBanner() {
   const { data: subscription } = useSubscription();
   const { data: limits } = usePlanLimits();
 
-  if (!subscription || !limits?.is_trial || !subscription.trial_ends_at) {
+  const expirationDate = subscription?.trial_ends_at || subscription?.expires_at;
+  
+  if (!subscription || !limits?.is_trial || !expirationDate) {
     return null;
   }
 
   const hoursLeft = differenceInHours(
-    new Date(subscription.trial_ends_at),
+    new Date(expirationDate),
     new Date()
   );
 
