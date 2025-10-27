@@ -3,10 +3,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { AlertCircle, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
+import { useLogout } from "@/hooks/useLogout";
 
 export default function SubscriptionExpired() {
   const navigate = useNavigate();
   const { data: limits } = usePlanLimits();
+  const { logout } = useLogout();
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-secondary p-4">
@@ -47,11 +49,11 @@ export default function SubscriptionExpired() {
           </Button>
 
           <Button
-            onClick={() => navigate("/settings")}
+            onClick={logout}
             variant="outline"
             className="w-full"
           >
-            Ir para Configurações
+            Sair
           </Button>
         </CardContent>
       </Card>
