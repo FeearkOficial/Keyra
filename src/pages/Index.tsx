@@ -115,10 +115,6 @@ export default function Index() {
         </div>
         <div className="relative container mx-auto px-4 py-24 md:py-32">
           <div className="max-w-3xl mx-auto text-center text-white">
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full mb-6">
-              <Zap className="h-4 w-4 text-yellow-400" />
-              <span className="text-sm font-medium">Plataforma SaaS Multi-Empresa</span>
-            </div>
             <h1 className="text-5xl md:text-7xl font-bold mb-6">
               Gestão Imobiliária
               <span className="block gradient-text">Inteligente</span>
