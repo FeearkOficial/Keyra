@@ -22,16 +22,16 @@ export default function Footer() {
             <h3 className="text-sm font-semibold mb-4">Legal</h3>
             <ul className="space-y-2">
               <li>
-                <Link 
-                  to="/terms" 
+                <Link
+                  to="/terms"
                   className="text-sidebar-foreground/80 hover:text-sidebar-foreground text-sm transition-colors"
                 >
                   Termos de Serviço
                 </Link>
               </li>
               <li>
-                <Link 
-                  to="/privacy" 
+                <Link
+                  to="/privacy"
                   className="text-sidebar-foreground/80 hover:text-sidebar-foreground text-sm transition-colors"
                 >
                   Política de Privacidade
@@ -45,16 +45,16 @@ export default function Footer() {
             <h3 className="text-sm font-semibold mb-4">Suporte</h3>
             <ul className="space-y-2">
               <li>
-                <Link 
-                  to="/plans" 
+                <Link
+                  to="/plans"
                   className="text-sidebar-foreground/80 hover:text-sidebar-foreground text-sm transition-colors"
                 >
                   Planos e Preços
                 </Link>
               </li>
               <li>
-                <a 
-                  href="mailto:suporte@redecorretor.com" 
+                <a
+                  href="mailto:suporte@redecorretor.com"
                   className="text-sidebar-foreground/80 hover:text-sidebar-foreground text-sm transition-colors flex items-center gap-2"
                 >
                   <Mail className="h-4 w-4" />
@@ -68,13 +68,13 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-semibold mb-4">Contato</h3>
             <ul className="space-y-2">
-              <li className="text-sidebar-foreground/80 text-sm flex items-center gap-2">
+              {/* <li className="text-sidebar-foreground/80 text-sm flex items-center gap-2">
                 <Phone className="h-4 w-4" />
                 (11) 3000-0000
-              </li>
+              </li> */}
               <li>
-                <a 
-                  href="mailto:contato@redecorretor.com" 
+                <a
+                  href="mailto:contato@redecorretor.com"
                   className="text-sidebar-foreground/80 hover:text-sidebar-foreground text-sm transition-colors flex items-center gap-2"
                 >
                   <Mail className="h-4 w-4" />
