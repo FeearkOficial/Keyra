@@ -112,41 +112,43 @@ export default function Plans() {
 
         if (!confirmed) return;
 
-        toast.loading("Processando downgrade...");
+      // Chamar edge function de downgrade
+      const { data, error } = await supabase.functions.invoke("downgrade-and-checkout", {
+        body: {
+          planId: selectedPlan.id,
+          companyId: company.id,
+        },
+      });
 
-        // Chamar edge function de downgrade
-        const { data, error } = await supabase.functions.invoke("downgrade-and-checkout", {
-          body: {
-            planId: selectedPlan.id,
-            companyId: company.id,
-          },
-        });
+      if (error) throw error;
 
-        if (error) throw error;
-
-        if (data?.url) {
+      if (data?.url) {
+        toast.success("Redirecionando para pagamento...");
+        setTimeout(() => {
           window.location.href = data.url;
-        } else {
-          throw new Error("URL de checkout não retornada");
-        }
+        }, 500);
       } else {
-        // Upgrade normal
-        toast.loading("Redirecionando para pagamento...");
+        throw new Error("URL de checkout não retornada");
+      }
+      } else {
+      // Upgrade normal
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: {
+          planId: selectedPlan.id,
+          companyId: company.id,
+        },
+      });
 
-        const { data, error } = await supabase.functions.invoke("create-checkout", {
-          body: {
-            planId: selectedPlan.id,
-            companyId: company.id,
-          },
-        });
+      if (error) throw error;
 
-        if (error) throw error;
-
-        if (data?.url) {
+      if (data?.url) {
+        toast.success("Redirecionando para pagamento...");
+        setTimeout(() => {
           window.location.href = data.url;
-        } else {
-          throw new Error("URL de checkout não retornada");
-        }
+        }, 500);
+      } else {
+        throw new Error("URL de checkout não retornada");
+      }
       }
     } catch (error) {
       console.error("Error selecting plan:", error);
