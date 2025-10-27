@@ -26,11 +26,11 @@ const features = [
     title: "Relatórios Inteligentes",
     description: "Dashboards em tempo real com insights do seu negócio",
   },
-  {
-    icon: Sparkles,
-    title: "IA Integrada",
-    description: "Descrições automáticas e sugestões de precificação",
-  },
+  // {
+  //   icon: Sparkles,
+  //   title: "IA Integrada",
+  //   description: "Descrições automáticas e sugestões de precificação",
+  // },
   {
     icon: Shield,
     title: "Segurança Total",
