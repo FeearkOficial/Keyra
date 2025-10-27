@@ -68,40 +68,89 @@ export default function Plans() {
         return;
       }
 
-      // Check if it's a downgrade
-      const currentPlanPrice = subscription?.plans?.price_cents || 0;
-      if (selectedPlan.price_cents < currentPlanPrice) {
-        toast.info("Para fazer downgrade, entre em contato com o suporte");
-        return;
-      }
-
       // Check if plan has Stripe price configured
       if (!selectedPlan.stripe_price_id) {
-        toast.error("Este plano ainda não está configurado para pagamento. Entre em contato com o suporte.");
+        toast.error("Este plano ainda não está configurado para pagamento.");
         return;
       }
 
-      toast.loading("Redirecionando para pagamento...");
+      const currentPlanPrice = subscription?.plans?.price_cents || 0;
+      const isDowngrade = selectedPlan.price_cents < currentPlanPrice;
 
-      // Call Stripe checkout
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: {
-          planId: selectedPlan.id,
-          companyId: company.id,
-        },
-      });
+      // Se for downgrade, validar limites
+      if (isDowngrade) {
+        // Verificar número de imóveis
+        const { count: propertiesCount } = await supabase
+          .from("properties")
+          .select("*", { count: "exact", head: true })
+          .eq("company_id", company.id);
 
-      if (error) throw error;
+        if (propertiesCount && propertiesCount > selectedPlan.max_properties) {
+          toast.error(
+            `Você tem ${propertiesCount} imóveis cadastrados, mas o plano ${selectedPlan.name} permite apenas ${selectedPlan.max_properties}. Exclua alguns imóveis antes de fazer o downgrade.`
+          );
+          return;
+        }
 
-      if (data?.url) {
-        // Redirect to Stripe Checkout
-        window.location.href = data.url;
+        // Verificar número de usuários
+        const { count: usersCount } = await supabase
+          .from("profiles")
+          .select("*", { count: "exact", head: true })
+          .eq("company_id", company.id);
+
+        if (usersCount && usersCount > selectedPlan.max_users) {
+          toast.error(
+            `Você tem ${usersCount} usuários cadastrados, mas o plano ${selectedPlan.name} permite apenas ${selectedPlan.max_users}. Remova alguns usuários antes de fazer o downgrade.`
+          );
+          return;
+        }
+
+        // Confirmar downgrade
+        const confirmed = window.confirm(
+          `Tem certeza que deseja fazer downgrade para ${selectedPlan.name}? Sua assinatura atual será cancelada imediatamente e você será redirecionado para o pagamento do novo plano.`
+        );
+
+        if (!confirmed) return;
+
+        toast.loading("Processando downgrade...");
+
+        // Chamar edge function de downgrade
+        const { data, error } = await supabase.functions.invoke("downgrade-and-checkout", {
+          body: {
+            planId: selectedPlan.id,
+            companyId: company.id,
+          },
+        });
+
+        if (error) throw error;
+
+        if (data?.url) {
+          window.location.href = data.url;
+        } else {
+          throw new Error("URL de checkout não retornada");
+        }
       } else {
-        throw new Error("URL de checkout não retornada");
+        // Upgrade normal
+        toast.loading("Redirecionando para pagamento...");
+
+        const { data, error } = await supabase.functions.invoke("create-checkout", {
+          body: {
+            planId: selectedPlan.id,
+            companyId: company.id,
+          },
+        });
+
+        if (error) throw error;
+
+        if (data?.url) {
+          window.location.href = data.url;
+        } else {
+          throw new Error("URL de checkout não retornada");
+        }
       }
     } catch (error) {
-      console.error("Error creating checkout:", error);
-      toast.error("Erro ao processar pagamento. Tente novamente.");
+      console.error("Error selecting plan:", error);
+      toast.error("Erro ao processar solicitação. Tente novamente.");
     }
   };
 
@@ -196,7 +245,7 @@ export default function Plans() {
                     ? "Em breve"
                     : canUpgrade || currentPlanPrice === 0
                     ? `Fazer Upgrade para ${plan.name}`
-                    : "Fazer Downgrade"}
+                    : `Fazer Downgrade para ${plan.name}`}
                 </Button>
               </CardFooter>
             </Card>
