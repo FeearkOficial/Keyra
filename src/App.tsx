@@ -22,6 +22,8 @@ import PaymentSuccess from "./pages/PaymentSuccess";
 import TermsOfService from "./pages/TermsOfService";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import SubscriptionExpired from "./pages/SubscriptionExpired";
+import TeamManagement from "./pages/TeamManagement";
+import AcceptInvitation from "./pages/AcceptInvitation";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +38,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/accept-invitation" element={<AcceptInvitation />} />
             <Route path="/terms" element={<TermsOfService />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/subscription-expired" element={<ProtectedRoute><SubscriptionExpired /></ProtectedRoute>} />
@@ -48,6 +51,7 @@ const App = () => (
             <Route path="/contracts" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Contracts /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
             <Route path="/financial" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Financial /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Reports /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
+            <Route path="/team" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><TeamManagement /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><CompanyGate><SubscriptionGuard><Settings /></SubscriptionGuard></CompanyGate></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

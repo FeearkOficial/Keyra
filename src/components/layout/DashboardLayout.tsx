@@ -25,6 +25,7 @@ const navigation = [
   { name: "Contratos", href: "/contracts", icon: FileText },
   { name: "Financeiro", href: "/financial", icon: DollarSign },
   { name: "Relatórios", href: "/reports", icon: BarChart3 },
+  { name: "Equipe", href: "/team", icon: Users },
   { name: "Configurações", href: "/settings", icon: Settings },
 ];
 

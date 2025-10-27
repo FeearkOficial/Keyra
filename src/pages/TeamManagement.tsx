@@ -1,0 +1,169 @@
+import { useState } from "react";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { UserPlus, MoreVertical, Mail } from "lucide-react";
+import { useTeamMembers } from "@/hooks/useTeamMembers";
+import { usePlanLimits } from "@/hooks/usePlanLimits";
+import { InviteUserDialog } from "@/components/team/InviteUserDialog";
+import { LimitReachedDialog } from "@/components/LimitReachedDialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+export default function TeamManagement() {
+  const { data: members, isLoading } = useTeamMembers();
+  const { data: limits } = usePlanLimits();
+  const { removeUser } = useTeamMembers();
+  const [showInviteDialog, setShowInviteDialog] = useState(false);
+  const [showLimitDialog, setShowLimitDialog] = useState(false);
+  const [userToRemove, setUserToRemove] = useState<string | null>(null);
+
+  const handleAddUser = () => {
+    const currentCount = members?.length || 0;
+    const maxUsers = limits?.max_users || 1;
+
+    if (currentCount >= maxUsers) {
+      setShowLimitDialog(true);
+      return;
+    }
+
+    setShowInviteDialog(true);
+  };
+
+  const handleRemoveUser = async () => {
+    if (userToRemove) {
+      await removeUser.mutateAsync(userToRemove);
+      setUserToRemove(null);
+    }
+  };
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold">Equipe</h1>
+            <p className="text-muted-foreground">
+              Gerencie os membros da sua imobiliária
+            </p>
+          </div>
+          <Button onClick={handleAddUser}>
+            <UserPlus className="mr-2 h-4 w-4" />
+            Adicionar Usuário
+          </Button>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              Membros da Equipe ({members?.length || 0}/{limits?.max_users || 1})
+            </CardTitle>
+            <CardDescription>
+              {limits?.plan_name && `Plano atual: ${limits.plan_name}`}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <div className="flex justify-center p-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              </div>
+            ) : members && members.length > 0 ? (
+              <div className="space-y-4">
+                {members.map((member) => (
+                  <div
+                    key={member.user_id}
+                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors"
+                  >
+                    <div className="flex items-center gap-4">
+                      <Avatar>
+                        <AvatarImage src={member.avatar_url} />
+                        <AvatarFallback>
+                          {member.full_name?.charAt(0).toUpperCase() || "?"}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="font-medium">{member.full_name || "Sem nome"}</p>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Mail className="h-3 w-3" />
+                          {member.email}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary">{member.role}</Badge>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            className="text-destructive"
+                            onClick={() => setUserToRemove(member.user_id)}
+                          >
+                            Remover da Equipe
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center p-8 text-muted-foreground">
+                <p>Nenhum membro na equipe ainda.</p>
+                <p className="text-sm mt-2">Clique em "Adicionar Usuário" para convidar seu primeiro membro.</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <InviteUserDialog
+          open={showInviteDialog}
+          onOpenChange={setShowInviteDialog}
+        />
+
+        <LimitReachedDialog
+          open={showLimitDialog}
+          onOpenChange={setShowLimitDialog}
+          limitType="users"
+          currentLimit={limits?.max_users || 1}
+        />
+
+        <AlertDialog open={!!userToRemove} onOpenChange={(open) => !open && setUserToRemove(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Remover Usuário</AlertDialogTitle>
+              <AlertDialogDescription>
+                Tem certeza que deseja remover este usuário da equipe? Esta ação não pode ser desfeita.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={handleRemoveUser}>
+                Remover
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+    </DashboardLayout>
+  );
+}
