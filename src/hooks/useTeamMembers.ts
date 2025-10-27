@@ -21,9 +21,8 @@ export function useTeamMembers() {
     queryFn: async () => {
       if (!company?.id) return [];
 
-      // @ts-ignore - Nova função RPC
-      const { data, error } = await supabase
-        .rpc("get_team_members", { _company_id: company.id }) as any;
+      const { data, error } = await (supabase as any)
+        .rpc("get_team_members", { _company_id: company.id });
 
       if (error) throw error;
       return (data || []) as TeamMember[];

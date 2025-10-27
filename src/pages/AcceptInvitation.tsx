@@ -31,13 +31,12 @@ export default function AcceptInvitation() {
 
   const loadInvitation = async () => {
     try {
-      // @ts-ignore - Nova tabela
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from("user_invitations")
         .select("*, companies(name)")
         .eq("token", token)
         .eq("status", "pending")
-        .single() as any;
+        .single();
 
       if (error) throw error;
       
