@@ -9,6 +9,21 @@ import { toast } from "sonner";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useCompany } from "@/hooks/useCompany";
 
+const FEATURE_LABELS: Record<string, string> = {
+  properties_management: "Gestão de imóveis",
+  clients_management: "Gestão de clientes",
+  contracts_management: "Gestão de contratos",
+  financial_full: "Financeiro completo",
+  reports_basic: "Relatórios básicos",
+  reports_advanced: "Relatórios avançados",
+  reports_export: "Download de relatórios",
+  client_portal: "Portal do cliente",
+  bi_advanced: "BI avançado",
+  team_management: "Gestão de equipe",
+  api_access: "Acesso à API",
+  white_label: "White Label",
+};
+
 interface Plan {
   id: string;
   name: string;
@@ -20,6 +35,10 @@ interface Plan {
   priority_support: boolean;
   stripe_price_id?: string;
   stripe_product_id?: string;
+  plan_features?: Array<{
+    feature: string;
+    enabled: boolean;
+  }>;
 }
 
 export default function Plans() {
@@ -37,7 +56,13 @@ export default function Plans() {
     try {
       const { data, error } = await supabase
         .from("plans")
-        .select("*")
+        .select(`
+          *,
+          plan_features (
+            feature,
+            enabled
+          )
+        `)
         .eq("active", true)
         .neq("name", "Demo")
         .order("price_cents");
@@ -216,14 +241,29 @@ export default function Plans() {
                         : `Até ${plan.max_properties} imóveis`}
                     </span>
                   </div>
-                  {plan.features?.modules && Array.isArray(plan.features.modules) && (
+                  {plan.plan_features && plan.plan_features.length > 0 ? (
                     <>
-                      {plan.features.modules.map((module: string, idx: number) => (
-                        <div key={idx} className="flex items-center gap-2">
-                          <Check className="h-4 w-4 text-primary" />
-                          <span>{module}</span>
-                        </div>
-                      ))}
+                      {plan.plan_features
+                        .filter((pf: any) => pf.enabled)
+                        .map((pf: any, idx: number) => (
+                          <div key={idx} className="flex items-center gap-2">
+                            <Check className="h-4 w-4 text-primary" />
+                            <span>{FEATURE_LABELS[pf.feature] || pf.feature}</span>
+                          </div>
+                        ))}
+                    </>
+                  ) : (
+                    <>
+                      {plan.features?.modules && Array.isArray(plan.features.modules) && (
+                        <>
+                          {plan.features.modules.map((module: string, idx: number) => (
+                            <div key={idx} className="flex items-center gap-2">
+                              <Check className="h-4 w-4 text-primary" />
+                              <span>{module}</span>
+                            </div>
+                          ))}
+                        </>
+                      )}
                     </>
                   )}
                   {plan.priority_support && (

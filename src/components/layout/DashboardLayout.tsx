@@ -20,6 +20,8 @@ import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCompany } from "@/hooks/useCompany";
 import { useProfile } from "@/hooks/useProfile";
+import { FeatureBadge } from "@/components/FeatureBadge";
+import { useHasFeature } from "@/hooks/usePlanFeatures";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: Home },
@@ -44,6 +46,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user } = useAuth();
   const { data: company } = useCompany();
   const { data: profile } = useProfile();
+  
+  const hasFinancial = useHasFeature("financial_full");
+  const hasReportsAdvanced = useHasFeature("reports_advanced");
 
   return (
     <div className="min-h-screen bg-secondary">
@@ -124,19 +129,31 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           <nav className="flex-1 space-y-1 px-4 py-6">
             {navigation.map((item) => {
               const isActive = location.pathname === item.href;
+              const showBadge = 
+                (item.href === "/financial" && !hasFinancial) ||
+                (item.href === "/reports" && !hasReportsAdvanced);
+              
               return (
                 <Link
                   key={item.name}
                   to={item.href}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-smooth",
+                    "flex items-center justify-between gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-smooth",
                     isActive
                       ? "bg-sidebar-accent text-sidebar-accent-foreground"
                       : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                   )}
                 >
-                  <item.icon className="h-5 w-5" />
-                  {item.name}
+                  <div className="flex items-center gap-3">
+                    <item.icon className="h-5 w-5" />
+                    {item.name}
+                  </div>
+                  {showBadge && (
+                    <FeatureBadge 
+                      requiredPlan={item.href === "/financial" ? "Pro" : "Pro"} 
+                      size="sm" 
+                    />
+                  )}
                 </Link>
               );
             })}

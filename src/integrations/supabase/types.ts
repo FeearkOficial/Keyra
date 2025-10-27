@@ -376,6 +376,41 @@ export type Database = {
           },
         ]
       }
+      plan_features: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          feature: Database["public"]["Enums"]["plan_feature"]
+          id: string
+          metadata: Json | null
+          plan_id: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          feature: Database["public"]["Enums"]["plan_feature"]
+          id?: string
+          metadata?: Json | null
+          plan_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          feature?: Database["public"]["Enums"]["plan_feature"]
+          id?: string
+          metadata?: Json | null
+          plan_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_features_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plans: {
         Row: {
           active: boolean | null
@@ -841,6 +876,13 @@ export type Database = {
         Args: { _module: string; _user_id: string }
         Returns: Json
       }
+      has_plan_feature: {
+        Args: {
+          _company_id: string
+          _feature: Database["public"]["Enums"]["plan_feature"]
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -863,6 +905,19 @@ export type Database = {
     }
     Enums: {
       app_role: "super_admin" | "company_admin" | "company_user"
+      plan_feature:
+        | "properties_management"
+        | "clients_management"
+        | "contracts_management"
+        | "financial_full"
+        | "reports_basic"
+        | "reports_advanced"
+        | "reports_export"
+        | "client_portal"
+        | "bi_advanced"
+        | "team_management"
+        | "api_access"
+        | "white_label"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -991,6 +1046,20 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["super_admin", "company_admin", "company_user"],
+      plan_feature: [
+        "properties_management",
+        "clients_management",
+        "contracts_management",
+        "financial_full",
+        "reports_basic",
+        "reports_advanced",
+        "reports_export",
+        "client_portal",
+        "bi_advanced",
+        "team_management",
+        "api_access",
+        "white_label",
+      ],
     },
   },
 } as const

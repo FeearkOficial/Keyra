@@ -2,14 +2,22 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BarChart3, TrendingUp, FileText, DollarSign } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { BarChart3, TrendingUp, FileText, DollarSign, Download } from "lucide-react";
 import { useProperties } from "@/hooks/useProperties";
 import { useClients } from "@/hooks/useClients";
 import { useContracts } from "@/hooks/useContracts";
 import { useFinancial } from "@/hooks/useFinancial";
 import { useTeamPerformance } from "@/hooks/useTeamPerformance";
+import { FeatureGuard } from "@/components/FeatureGuard";
+import { FeatureBadge } from "@/components/FeatureBadge";
+import { useHasFeature } from "@/hooks/usePlanFeatures";
+import { toast } from "sonner";
 
 export default function Reports() {
+  const hasReportsExport = useHasFeature("reports_export");
+  const hasReportsAdvanced = useHasFeature("reports_advanced");
+  const hasBIAdvanced = useHasFeature("bi_advanced");
   const { properties } = useProperties();
   const { clients } = useClients();
   const { contracts } = useContracts();
@@ -49,12 +57,34 @@ export default function Reports() {
       .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0),
   };
 
+  const handleExport = () => {
+    toast.success("Exportando relatório...");
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold">Relatórios</h1>
-          <p className="text-muted-foreground">Análises e insights do seu negócio</p>
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold">Relatórios</h1>
+            <p className="text-muted-foreground">Análises e insights do seu negócio</p>
+          </div>
+          
+          <FeatureGuard
+            feature="reports_export"
+            fallback={
+              <Button disabled variant="outline" className="gap-2">
+                <Download className="h-4 w-4" />
+                Exportar
+                <FeatureBadge requiredPlan="Pro" />
+              </Button>
+            }
+          >
+            <Button onClick={handleExport} variant="outline" className="gap-2">
+              <Download className="h-4 w-4" />
+              Exportar
+            </Button>
+          </FeatureGuard>
         </div>
 
         <Tabs defaultValue="overview" className="space-y-4">
@@ -63,7 +93,17 @@ export default function Reports() {
             <TabsTrigger value="properties">Imóveis</TabsTrigger>
             <TabsTrigger value="contracts">Contratos</TabsTrigger>
             <TabsTrigger value="financial">Financeiro</TabsTrigger>
-            <TabsTrigger value="team-performance">Desempenho da Equipe</TabsTrigger>
+            
+            {hasReportsAdvanced && (
+              <TabsTrigger value="team-performance">Desempenho da Equipe</TabsTrigger>
+            )}
+            
+            {hasBIAdvanced && (
+              <TabsTrigger value="bi" className="gap-2">
+                BI Avançado
+                <FeatureBadge requiredPlan="Premium" size="sm" />
+              </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="overview" className="space-y-4">
@@ -248,53 +288,72 @@ export default function Reports() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="team-performance" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Desempenho da Equipe</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {isLoadingPerformance ? (
-                  <p className="text-center py-8">Carregando...</p>
-                ) : performanceData.length === 0 ? (
-                  <p className="text-center py-8 text-muted-foreground">Nenhum dado disponível</p>
-                ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Corretor</TableHead>
-                        <TableHead className="text-right">Contratos</TableHead>
-                        <TableHead className="text-right">Volume Vendas</TableHead>
-                        <TableHead className="text-right">Comissão Bruta</TableHead>
-                        <TableHead className="text-right">Impostos</TableHead>
-                        <TableHead className="text-right">Comissão Líquida</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {performanceData.map((broker: any) => (
-                        <TableRow key={broker.broker_id}>
-                          <TableCell className="font-medium">{broker.broker_name}</TableCell>
-                          <TableCell className="text-right">{broker.contracts_count}</TableCell>
-                          <TableCell className="text-right">
-                            R$ {(broker.total_sales_volume_cents / 100).toLocaleString('pt-BR')}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            R$ {(broker.gross_commission_cents / 100).toLocaleString('pt-BR')}
-                          </TableCell>
-                          <TableCell className="text-right text-red-600">
-                            R$ {(broker.tax_amount_cents / 100).toLocaleString('pt-BR')}
-                          </TableCell>
-                          <TableCell className="text-right text-green-600 font-semibold">
-                            R$ {(broker.net_commission_cents / 100).toLocaleString('pt-BR')}
-                          </TableCell>
+          {hasReportsAdvanced && (
+            <TabsContent value="team-performance" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Desempenho da Equipe</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {isLoadingPerformance ? (
+                    <p className="text-center py-8">Carregando...</p>
+                  ) : performanceData.length === 0 ? (
+                    <p className="text-center py-8 text-muted-foreground">Nenhum dado disponível</p>
+                  ) : (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Corretor</TableHead>
+                          <TableHead className="text-right">Contratos</TableHead>
+                          <TableHead className="text-right">Volume Vendas</TableHead>
+                          <TableHead className="text-right">Comissão Bruta</TableHead>
+                          <TableHead className="text-right">Impostos</TableHead>
+                          <TableHead className="text-right">Comissão Líquida</TableHead>
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
+                      </TableHeader>
+                      <TableBody>
+                        {performanceData.map((broker: any) => (
+                          <TableRow key={broker.broker_id}>
+                            <TableCell className="font-medium">{broker.broker_name}</TableCell>
+                            <TableCell className="text-right">{broker.contracts_count}</TableCell>
+                            <TableCell className="text-right">
+                              R$ {(broker.total_sales_volume_cents / 100).toLocaleString('pt-BR')}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              R$ {(broker.gross_commission_cents / 100).toLocaleString('pt-BR')}
+                            </TableCell>
+                            <TableCell className="text-right text-red-600">
+                              R$ {(broker.tax_amount_cents / 100).toLocaleString('pt-BR')}
+                            </TableCell>
+                            <TableCell className="text-right text-green-600 font-semibold">
+                              R$ {(broker.net_commission_cents / 100).toLocaleString('pt-BR')}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          )}
+
+          {hasBIAdvanced && (
+            <TabsContent value="bi" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>BI Avançado</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-12">
+                    <p className="text-muted-foreground">
+                      Dashboards de BI avançado em desenvolvimento
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </DashboardLayout>

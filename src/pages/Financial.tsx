@@ -15,8 +15,21 @@ import { useBrokers } from "@/hooks/useBrokers";
 import { useClients } from "@/hooks/useClients";
 import { useCompany } from "@/hooks/useCompany";
 import { useAuth } from "@/contexts/AuthContext";
+import { UpgradeDialog } from "@/components/UpgradeDialog";
+import { useHasFeature } from "@/hooks/usePlanFeatures";
 
 export default function Financial() {
+  const hasFinancialFull = useHasFeature("financial_full");
+
+  if (!hasFinancialFull) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <UpgradeDialog feature="financial_full" />
+        </div>
+      </DashboardLayout>
+    );
+  }
   const { transactions, createTransaction, updateTransaction, isLoading } = useFinancial();
   const { contracts } = useContracts();
   const { data: brokers = [] } = useBrokers();
