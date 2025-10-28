@@ -41,8 +41,28 @@ export function useContracts() {
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
       toast({ title: "Contrato criado com sucesso" });
     },
-    onError: () => {
-      toast({ title: "Erro ao criar contrato", variant: "destructive" });
+    onError: (error: any) => {
+      console.error("Erro ao criar contrato:", error);
+      
+      let errorMessage = "Erro ao criar contrato";
+      
+      if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      if (error.code === '23502') {
+        errorMessage = "Preencha todos os campos obrigatórios";
+      } else if (error.code === '23503') {
+        errorMessage = "Imóvel, cliente ou corretor inválido";
+      } else if (error.code === '42501') {
+        errorMessage = "Você não tem permissão para criar contratos";
+      }
+      
+      toast({ 
+        title: "Erro ao criar contrato",
+        description: errorMessage,
+        variant: "destructive" 
+      });
     },
   });
 
@@ -62,8 +82,28 @@ export function useContracts() {
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
       toast({ title: "Contrato atualizado com sucesso" });
     },
-    onError: () => {
-      toast({ title: "Erro ao atualizar contrato", variant: "destructive" });
+    onError: (error: any) => {
+      console.error("Erro ao atualizar contrato:", error);
+      
+      let errorMessage = "Erro ao atualizar contrato";
+      
+      if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      if (error.code === '23502') {
+        errorMessage = "Preencha todos os campos obrigatórios";
+      } else if (error.code === '23503') {
+        errorMessage = "Imóvel, cliente ou corretor inválido";
+      } else if (error.code === '42501') {
+        errorMessage = "Você não tem permissão para atualizar contratos";
+      }
+      
+      toast({ 
+        title: "Erro ao atualizar contrato",
+        description: errorMessage,
+        variant: "destructive" 
+      });
     },
   });
 

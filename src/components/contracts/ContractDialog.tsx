@@ -38,7 +38,7 @@ const contractFormSchema = z.object({
   broker_id: z.string().min(1, "Corretor responsável é obrigatório"),
   start_date: z.string().min(1, "Data de início é obrigatória"),
   end_date: z.string().optional(),
-  value_cents: z.number().min(0, "Valor deve ser positivo"),
+  value_cents: z.number().min(1, "Valor deve ser maior que zero"),
   commission_percentage: z.number().min(0).max(100).optional(),
   payment_method: z.string().optional(),
   status: z.enum(["draft", "active", "completed", "cancelled"]),
@@ -119,6 +119,11 @@ export function ContractDialog({
   }, [contract, form]);
 
   const handleSubmit = (data: ContractFormValues) => {
+    // Validação extra para value_cents
+    if (!data.value_cents || data.value_cents === 0) {
+      return; // O form já mostrará o erro do Zod
+    }
+
     const submitData = {
       ...data,
       commission_amount_cents: data.commission_percentage
@@ -146,13 +151,16 @@ export function ContractDialog({
                 control={form.control}
                 name="contract_number"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Número do Contrato</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Ex: 2025-001" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                <FormItem>
+                  <FormLabel className="flex items-center gap-1">
+                    Número do Contrato
+                    <span className="text-destructive">*</span>
+                  </FormLabel>
+                  <FormControl>
+                    <Input placeholder="Ex: 2025-001" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
                 )}
               />
 
@@ -160,9 +168,12 @@ export function ContractDialog({
                 control={form.control}
                 name="contract_type"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Tipo de Contrato</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                <FormItem>
+                  <FormLabel className="flex items-center gap-1">
+                    Tipo de Contrato
+                    <span className="text-destructive">*</span>
+                  </FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Selecione o tipo" />
@@ -184,9 +195,12 @@ export function ContractDialog({
                 control={form.control}
                 name="property_id"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Imóvel</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                <FormItem>
+                  <FormLabel className="flex items-center gap-1">
+                    Imóvel
+                    <span className="text-destructive">*</span>
+                  </FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Selecione o imóvel" />
@@ -236,7 +250,10 @@ export function ContractDialog({
               name="client_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Cliente</FormLabel>
+                  <FormLabel className="flex items-center gap-1">
+                    Cliente
+                    <span className="text-destructive">*</span>
+                  </FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
@@ -261,13 +278,16 @@ export function ContractDialog({
                 control={form.control}
                 name="start_date"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Data de Início</FormLabel>
-                    <FormControl>
-                      <Input type="date" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                <FormItem>
+                  <FormLabel className="flex items-center gap-1">
+                    Data de Início
+                    <span className="text-destructive">*</span>
+                  </FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
                 )}
               />
 
@@ -292,21 +312,30 @@ export function ContractDialog({
                 name="value_cents"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Valor (R$)</FormLabel>
+                    <FormLabel className="flex items-center gap-1">
+                      Valor (R$)
+                      <span className="text-destructive">*</span>
+                    </FormLabel>
                     <FormControl>
                       <Input
-                        type="number"
-                        step="0.01"
-                        placeholder="0.00"
+                        type="text"
+                        placeholder="Ex: 150000.00"
                         {...field}
                         onChange={(e) => {
-                          const value = parseFloat(e.target.value) || 0;
-                          field.onChange(Math.round(value * 100));
+                          // Remove tudo exceto números e ponto decimal
+                          let value = e.target.value.replace(/[^\d.]/g, '');
+                          
+                          // Converte para centavos no state do form
+                          const numValue = parseFloat(value) || 0;
+                          field.onChange(Math.round(numValue * 100));
                         }}
-                        value={field.value ? (field.value / 100).toFixed(2) : ""}
+                        value={field.value ? (field.value / 100).toString() : ""}
                       />
                     </FormControl>
                     <FormMessage />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Digite o valor em reais (ex: 150000.00 para R$ 150.000,00)
+                    </p>
                   </FormItem>
                 )}
               />

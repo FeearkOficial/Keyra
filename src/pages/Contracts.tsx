@@ -42,6 +42,8 @@ export default function Contracts() {
       company_id: company.id,
       created_by: user.id,
     };
+    
+    console.log("📄 Dados do contrato a serem enviados:", contractData);
 
     if (editingContract) {
       updateContract({ id: editingContract.id, ...contractData });
