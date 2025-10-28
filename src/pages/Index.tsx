@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Building2, Users, FileText, BarChart3, Shield, CheckCircle2, ArrowRight } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import heroImage from "@/assets/hero-real-estate.jpg";
 import Footer from "@/components/Footer";
 
@@ -33,53 +35,66 @@ const features = [
   },
 ];
 
-const plans = [
-  {
-    name: "Starter",
-    price: "R$ 79,99",
-    description: "Ideal para imobiliárias em crescimento",
-    features: [
-      "Até 3 usuários",
-      "40 imóveis ativos",
-      "Gestão de clientes",
-      "Gestão de contratos",
-      "Relatórios básicos",
-      "Suporte por email",
-    ],
-  },
-  {
-    name: "Pro",
-    price: "R$ 149,99",
-    description: "Para equipes profissionais",
-    features: [
-      "Até 10 usuários",
-      "200 imóveis ativos",
-      "Financeiro completo",
-      "Relatórios avançados",
-      "Portal do cliente",
-      "Gestão de equipe",
-      "Suporte prioritário",
-    ],
-    highlighted: true,
-  },
-  {
-    name: "Premium",
-    price: "R$ 249,99",
-    description: "Solução completa e escalável",
-    features: [
-      "Até 30 usuários",
-      "Imóveis ilimitados",
-      "Financeiro completo",
-      "Relatórios avançados",
-      "Portal do cliente",
-      "BI avançado",
-      "White Label",
-      "Suporte 24/7",
-    ],
-  },
-];
+interface PlanDisplay {
+  name: string;
+  price: string;
+  description: string;
+  features: string[];
+  highlighted: boolean;
+}
 
 export default function Index() {
+  const [plans, setPlans] = useState<PlanDisplay[]>([]);
+  const [isLoadingPlans, setIsLoadingPlans] = useState(true);
+
+  useEffect(() => {
+    const fetchPlans = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("plans")
+          .select("name, price_cents, max_users, max_properties, active")
+          .neq("name", "Demo")
+          .eq("active", true)
+          .order("price_cents", { ascending: true });
+
+        if (error) throw error;
+        if (!data) return;
+
+        const planDescriptions: Record<string, string> = {
+          Starter: "Ideal para imobiliárias em crescimento",
+          Pro: "Para equipes profissionais",
+          Premium: "Solução completa e escalável",
+        };
+
+        const formattedPlans: PlanDisplay[] = data.map((plan) => ({
+          name: plan.name,
+          price: `R$ ${(plan.price_cents / 100).toFixed(2).replace(".", ",")}`,
+          description: planDescriptions[plan.name] || "Plano completo para sua imobiliária",
+          features: [
+            `Até ${plan.max_users} usuários`,
+            plan.max_properties === -1 
+              ? "Imóveis ilimitados" 
+              : `Até ${plan.max_properties} imóveis ativos`,
+            "Gestão de clientes",
+            "Gestão de contratos",
+            plan.name === "Starter" ? "Relatórios básicos" : "Relatórios avançados",
+            plan.name === "Pro" || plan.name === "Premium" ? "Portal do cliente" : "Suporte por email",
+            ...(plan.name === "Pro" ? ["Gestão de equipe", "Suporte prioritário"] : []),
+            ...(plan.name === "Premium" ? ["Financeiro completo", "BI avançado", "White Label", "Suporte 24/7"] : []),
+          ],
+          highlighted: plan.name === "Pro",
+        }));
+
+        setPlans(formattedPlans);
+      } catch (error) {
+        console.error("Erro ao carregar planos:", error);
+      } finally {
+        setIsLoadingPlans(false);
+      }
+    };
+
+    fetchPlans();
+  }, []);
   const toggleDetails = (id) => {
     const el = document.getElementById(`details-${id}`);
     if (el.classList.contains("max-h-0")) {
@@ -188,7 +203,12 @@ export default function Index() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {plans.map((plan, index) => (
+            {isLoadingPlans ? (
+              <div className="col-span-full text-center py-12">
+                <p className="text-muted-foreground">Carregando planos...</p>
+              </div>
+            ) : (
+              plans.map((plan, index) => (
               <Card
                 key={index}
                 className={`relative group overflow-hidden transition-all duration-300 ${
@@ -256,11 +276,12 @@ export default function Index() {
                     variant={plan.highlighted ? "default" : "outline"}
                     asChild
                   >
-                    <Link to="/auth?mode=register">Começar Agora</Link>
+                    <Link to="/plans">Começar Agora</Link>
                   </Button>
                 </CardContent>
               </Card>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </section>
