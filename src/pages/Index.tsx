@@ -122,9 +122,9 @@ export default function Index() {
             <a href="#plans" className="text-sm font-medium hover:text-primary transition-smooth">
               Planos
             </a>
-            {/* <a href="#about" className="text-sm font-medium hover:text-primary transition-smooth">
+            <a href="#about" className="text-sm font-medium hover:text-primary transition-smooth">
               Sobre
-            </a> */}
+            </a>
           </nav>
           <div className="flex items-center gap-4">
             <Button variant="ghost" asChild>
