@@ -890,6 +890,10 @@ export type Database = {
         Args: { _company_id: string; _description: string; _name: string }
         Returns: string
       }
+      create_system_roles_for_company: {
+        Args: { _company_id: string }
+        Returns: undefined
+      }
       get_active_brokers: {
         Args: { _company_id: string }
         Returns: {
