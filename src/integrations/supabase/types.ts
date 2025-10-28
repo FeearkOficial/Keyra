@@ -347,7 +347,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          amount_cents: number
+          amount_cents?: number
           broker_id?: string | null
           category: string
           client_id?: string | null
