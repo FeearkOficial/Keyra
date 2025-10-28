@@ -159,6 +159,7 @@ export default function Contracts() {
                     <TableHead>Imóvel</TableHead>
                     <TableHead>Tipo</TableHead>
                     <TableHead>Valor</TableHead>
+                    <TableHead>Documento</TableHead>
                     <TableHead>Data Início</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="w-[80px]">Ações</TableHead>
@@ -184,6 +185,20 @@ export default function Contracts() {
                       </TableCell>
                       <TableCell>
                         R$ {(contract.value_cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      </TableCell>
+                      <TableCell>
+                        {contract.documents && typeof contract.documents === 'object' && 'pdf' in contract.documents && (contract.documents as any).pdf ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => window.open((contract.documents as any).pdf, '_blank')}
+                          >
+                            <FileText className="h-4 w-4 mr-2" />
+                            Ver PDF
+                          </Button>
+                        ) : (
+                          <span className="text-muted-foreground text-sm">Sem documento</span>
+                        )}
                       </TableCell>
                       <TableCell>
                         {new Date(contract.start_date).toLocaleDateString('pt-BR')}

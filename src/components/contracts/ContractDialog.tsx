@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Dialog,
   DialogContent,
@@ -26,6 +27,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { FileText } from "lucide-react";
 import { useBrokers } from "@/hooks/useBrokers";
 import { useDefaultCommission } from "@/hooks/useDefaultCommission";
 import { toast } from "@/hooks/use-toast";
@@ -77,6 +79,9 @@ export function ContractDialog({
 }: ContractDialogProps) {
   const { data: brokers = [] } = useBrokers();
   const [autoFilledValue, setAutoFilledValue] = useState(false);
+  const [contractFile, setContractFile] = useState<File | null>(null);
+  const [existingFileUrl, setExistingFileUrl] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   
   const form = useForm<ContractFormValues>({
     resolver: zodResolver(contractFormSchema),
@@ -115,6 +120,12 @@ export function ContractDialog({
         status: contract.status,
         terms: contract.terms || "",
       });
+      // Carregar URL do PDF existente
+      if (contract.documents?.pdf) {
+        setExistingFileUrl(contract.documents.pdf);
+      } else {
+        setExistingFileUrl(null);
+      }
     } else {
       form.reset({
         contract_number: generateContractNumber(), // Gera automaticamente
@@ -130,6 +141,8 @@ export function ContractDialog({
         status: "draft",
         terms: "",
       });
+      setExistingFileUrl(null);
+      setContractFile(null);
     }
   }, [contract, form]);
 
@@ -180,7 +193,7 @@ export function ContractDialog({
     }
   }, [watchBrokerId, defaultCommission, contract, form]);
 
-  const handleSubmit = (data: ContractFormValues) => {
+  const handleSubmit = async (data: ContractFormValues) => {
     // Validar se value_cents está preenchido
     if (!data.value_cents || data.value_cents === 0) {
       form.setError("value_cents", {
@@ -188,6 +201,60 @@ export function ContractDialog({
         message: "Valor do contrato é obrigatório"
       });
       return;
+    }
+
+    let documentUrl = existingFileUrl;
+
+    // Se há arquivo novo, fazer upload
+    if (contractFile) {
+      setIsUploading(true);
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('company_id')
+          .eq('user_id', user?.id)
+          .single();
+
+        if (!profile?.company_id) {
+          toast({
+            title: "Erro",
+            description: "Empresa não identificada",
+            variant: "destructive",
+          });
+          setIsUploading(false);
+          return;
+        }
+
+        const fileName = `${profile.company_id}/${data.contract_number}_${Date.now()}.pdf`;
+        
+        const { error: uploadError } = await supabase.storage
+          .from('contracts')
+          .upload(fileName, contractFile, {
+            cacheControl: '3600',
+            upsert: false
+          });
+
+        if (uploadError) throw uploadError;
+
+        // Gerar URL pública assinada (válida por 1 ano)
+        const { data: urlData } = await supabase.storage
+          .from('contracts')
+          .createSignedUrl(fileName, 31536000); // 1 ano
+
+        documentUrl = urlData?.signedUrl || null;
+      } catch (error) {
+        console.error('Erro no upload:', error);
+        toast({
+          title: "Erro ao fazer upload",
+          description: "Não foi possível fazer upload do documento",
+          variant: "destructive",
+        });
+        setIsUploading(false);
+        return;
+      } finally {
+        setIsUploading(false);
+      }
     }
 
     const submitData = {
@@ -200,6 +267,7 @@ export function ContractDialog({
       commission_amount_cents: data.commission_percentage
         ? Math.round((data.value_cents * data.commission_percentage) / 100)
         : null,
+      documents: documentUrl ? { pdf: documentUrl } : contract?.documents || null,
     };
 
     console.log("✅ Dados do contrato corrigidos:", submitData);
@@ -526,6 +594,54 @@ export function ContractDialog({
               )}
             />
 
+            <div className="space-y-2">
+              <FormLabel htmlFor="contract_pdf">Documento do Contrato (PDF)</FormLabel>
+              <div className="flex gap-2">
+                <Input
+                  id="contract_pdf"
+                  type="file"
+                  accept=".pdf"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      if (file.type !== 'application/pdf') {
+                        toast({
+                          title: "Erro",
+                          description: "Apenas arquivos PDF são permitidos",
+                          variant: "destructive",
+                        });
+                        e.target.value = '';
+                        return;
+                      }
+                      if (file.size > 10 * 1024 * 1024) {
+                        toast({
+                          title: "Erro",
+                          description: "Arquivo deve ter no máximo 10MB",
+                          variant: "destructive",
+                        });
+                        e.target.value = '';
+                        return;
+                      }
+                      setContractFile(file);
+                    }
+                  }}
+                />
+                {existingFileUrl && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => window.open(existingFileUrl, '_blank')}
+                  >
+                    <FileText className="h-4 w-4 mr-2" />
+                    Ver PDF
+                  </Button>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Formato: PDF | Tamanho máximo: 10MB
+              </p>
+            </div>
+
             <div className="flex justify-end gap-2">
               <Button
                 type="button"
@@ -536,9 +652,9 @@ export function ContractDialog({
               </Button>
               <Button 
                 type="submit"
-                disabled={form.formState.isSubmitting}
+                disabled={form.formState.isSubmitting || isUploading}
               >
-                {form.formState.isSubmitting 
+                {(form.formState.isSubmitting || isUploading)
                   ? "Salvando..." 
                   : (contract ? "Salvar Alterações" : "Criar Contrato")
                 }

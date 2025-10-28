@@ -45,7 +45,7 @@ export default function Financial() {
   
   const [formData, setFormData] = useState({
     transaction_type: "income",
-    category: "commission",
+    category: "rent",
     description: "",
     gross_amount_cents: "",
     due_date: "",
@@ -119,7 +119,7 @@ export default function Financial() {
     setOpen(false);
     setFormData({
       transaction_type: "income",
-      category: "commission",
+      category: "rent",
       description: "",
       gross_amount_cents: "",
       due_date: "",
@@ -206,10 +206,11 @@ export default function Financial() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="commission">Comissão</SelectItem>
                           <SelectItem value="rent">Aluguel</SelectItem>
                           <SelectItem value="maintenance">Manutenção</SelectItem>
                           <SelectItem value="tax">Imposto</SelectItem>
+                          <SelectItem value="salary">Salário</SelectItem>
+                          <SelectItem value="benefit">Benefício</SelectItem>
                           <SelectItem value="other">Outro</SelectItem>
                         </SelectContent>
                       </Select>
