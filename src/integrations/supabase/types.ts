@@ -964,6 +964,10 @@ export type Database = {
         Args: { _company_id: string }
         Returns: boolean
       }
+      setup_admin_role_for_company: {
+        Args: { _company_id: string; _user_id: string }
+        Returns: string
+      }
       toggle_user_status: {
         Args: { _is_active: boolean; _user_id: string }
         Returns: Json

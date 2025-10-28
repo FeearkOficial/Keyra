@@ -87,6 +87,18 @@ export default function Onboarding() {
 
       if (profileError) throw profileError;
 
+      // Setup admin role with full permissions
+      const { error: roleSetupError } = await supabase
+        .rpc('setup_admin_role_for_company', {
+          _company_id: company.id,
+          _user_id: user.id
+        });
+
+      if (roleSetupError) {
+        console.error("Erro ao configurar papel:", roleSetupError);
+        // Don't block onboarding for this
+      }
+
       // Assign company_admin role (check if exists first)
       const { data: existingRole } = await supabase
         .from("user_roles")
