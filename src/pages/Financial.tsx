@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, TrendingUp, TrendingDown, DollarSign, Calendar } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, DollarSign, Calendar, Trash2 } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useFinancial } from "@/hooks/useFinancial";
 import { useContracts } from "@/hooks/useContracts";
 import { useBrokers } from "@/hooks/useBrokers";
@@ -31,7 +32,7 @@ export default function Financial() {
       </DashboardLayout>
     );
   }
-  const { transactions, createTransaction, updateTransaction, isLoading } = useFinancial();
+  const { transactions, createTransaction, updateTransaction, deleteTransaction, isLoading } = useFinancial();
   const { contracts } = useContracts();
   const { data: brokers = [] } = useBrokers();
   const { clients } = useClients();
@@ -39,6 +40,8 @@ export default function Financial() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [typeFilter, setTypeFilter] = useState("all");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [transactionToDelete, setTransactionToDelete] = useState<string | null>(null);
   
   const [formData, setFormData] = useState({
     transaction_type: "income",
@@ -132,6 +135,14 @@ export default function Financial() {
       status: "paid",
       payment_date: new Date().toISOString().split('T')[0],
     } as any);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (transactionToDelete) {
+      deleteTransaction(transactionToDelete);
+      setDeleteDialogOpen(false);
+      setTransactionToDelete(null);
+    }
   };
 
   const statusColors: Record<string, string> = {
@@ -445,15 +456,52 @@ export default function Financial() {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        {transaction.status === "pending" && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleMarkAsPaid(transaction.id)}
-                          >
-                            Marcar como Pago
-                          </Button>
-                        )}
+                        <div className="flex gap-2">
+                          {transaction.status === "pending" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleMarkAsPaid(transaction.id)}
+                            >
+                              Marcar como Pago
+                            </Button>
+                          )}
+                          <PermissionGuard module="financial" action="delete">
+                            <AlertDialog open={deleteDialogOpen && transactionToDelete === transaction.id} onOpenChange={(open) => {
+                              setDeleteDialogOpen(open);
+                              if (!open) setTransactionToDelete(null);
+                            }}>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() => {
+                                    setTransactionToDelete(transaction.id);
+                                    setDeleteDialogOpen(true);
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Tem certeza que deseja excluir esta transação? Esta ação não pode ser desfeita.
+                                    <br /><br />
+                                    <strong>Transação:</strong> {transaction.description}
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                  <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                                    Excluir
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </PermissionGuard>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
