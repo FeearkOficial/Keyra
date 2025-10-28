@@ -11,6 +11,7 @@ import { useCompany } from "@/hooks/useCompany";
 import { useProfile } from "@/hooks/useProfile";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useAuth } from "@/contexts/AuthContext";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -60,6 +61,7 @@ export default function Settings() {
   const { data: profile, updateProfile } = useProfile();
   const { data: subscription } = useSubscription();
   const { user } = useAuth();
+  const { data: isAdmin, isLoading: isLoadingAdmin } = useIsAdmin();
 
   // Formulário da empresa
   const companyForm = useForm<CompanyFormData>({
@@ -251,56 +253,167 @@ export default function Settings() {
               <CardHeader>
                 <CardTitle>Informações da Empresa</CardTitle>
                 <CardDescription>
-                  Visualização dos dados cadastrais da empresa
+                  {isAdmin 
+                    ? "Gerencie os dados cadastrais da empresa" 
+                    : "Visualização dos dados cadastrais da empresa"
+                  }
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <Label className="text-sm font-medium text-muted-foreground">Nome da Empresa</Label>
-                      <p className="text-base font-medium">{company?.name || "—"}</p>
+                {isLoadingAdmin ? (
+                  <div className="flex items-center justify-center p-8">
+                    <p className="text-muted-foreground">Carregando...</p>
+                  </div>
+                ) : isAdmin ? (
+                  <form onSubmit={companyForm.handleSubmit(onSubmitCompany)} className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="company_name">Nome da Empresa *</Label>
+                        <Input
+                          id="company_name"
+                          {...companyForm.register("name")}
+                          placeholder="Nome da sua empresa"
+                        />
+                        {companyForm.formState.errors.name && (
+                          <p className="text-sm text-destructive">
+                            {companyForm.formState.errors.name.message}
+                          </p>
+                        )}
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor="cnpj">CNPJ</Label>
+                        <Input
+                          id="cnpj"
+                          {...companyForm.register("cnpj")}
+                          placeholder="00.000.000/0000-00"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="company_email">Email</Label>
+                        <Input
+                          id="company_email"
+                          type="email"
+                          {...companyForm.register("email")}
+                          placeholder="contato@empresa.com"
+                        />
+                        {companyForm.formState.errors.email && (
+                          <p className="text-sm text-destructive">
+                            {companyForm.formState.errors.email.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="company_phone">Telefone</Label>
+                        <Input
+                          id="company_phone"
+                          {...companyForm.register("phone")}
+                          placeholder="(11) 99999-9999"
+                        />
+                      </div>
+
+                      <div className="space-y-2 col-span-2">
+                        <Label htmlFor="address">Endereço</Label>
+                        <Input
+                          id="address"
+                          {...companyForm.register("address")}
+                          placeholder="Rua, número"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="city">Cidade</Label>
+                        <Input
+                          id="city"
+                          {...companyForm.register("city")}
+                          placeholder="Cidade"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="state">Estado</Label>
+                        <Input
+                          id="state"
+                          {...companyForm.register("state")}
+                          placeholder="UF"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="zip_code">CEP</Label>
+                        <Input
+                          id="zip_code"
+                          {...companyForm.register("zip_code")}
+                          placeholder="00000-000"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="tax_rate">Taxa de Imposto (%)</Label>
+                        <Input
+                          id="tax_rate"
+                          type="number"
+                          step="0.01"
+                          {...companyForm.register("tax_rate_percentage", { valueAsNumber: true })}
+                          placeholder="0.00"
+                        />
+                      </div>
                     </div>
-                    <div className="space-y-1">
-                      <Label className="text-sm font-medium text-muted-foreground">CNPJ</Label>
-                      <p className="text-base font-medium">{company?.cnpj || "—"}</p>
+
+                    <Button type="submit" disabled={updateCompany.isPending}>
+                      {updateCompany.isPending ? "Atualizando..." : "Atualizar Empresa"}
+                    </Button>
+                  </form>
+                ) : (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-1">
+                        <Label className="text-sm font-medium text-muted-foreground">Nome da Empresa</Label>
+                        <p className="text-base font-medium">{company?.name || "—"}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-sm font-medium text-muted-foreground">CNPJ</Label>
+                        <p className="text-base font-medium">{company?.cnpj || "—"}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-sm font-medium text-muted-foreground">Email</Label>
+                        <p className="text-base font-medium">{company?.email || "—"}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-sm font-medium text-muted-foreground">Telefone</Label>
+                        <p className="text-base font-medium">{company?.phone || "—"}</p>
+                      </div>
+                      <div className="space-y-1 col-span-2">
+                        <Label className="text-sm font-medium text-muted-foreground">Endereço</Label>
+                        <p className="text-base font-medium">{company?.address || "—"}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-sm font-medium text-muted-foreground">Cidade</Label>
+                        <p className="text-base font-medium">{company?.city || "—"}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-sm font-medium text-muted-foreground">Estado</Label>
+                        <p className="text-base font-medium">{company?.state || "—"}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-sm font-medium text-muted-foreground">CEP</Label>
+                        <p className="text-base font-medium">{company?.zip_code || "—"}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-sm font-medium text-muted-foreground">Taxa de Imposto (%)</Label>
+                        <p className="text-base font-medium">{company?.tax_rate_percentage || 0}%</p>
+                      </div>
                     </div>
-                    <div className="space-y-1">
-                      <Label className="text-sm font-medium text-muted-foreground">Email</Label>
-                      <p className="text-base font-medium">{company?.email || "—"}</p>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-sm font-medium text-muted-foreground">Telefone</Label>
-                      <p className="text-base font-medium">{company?.phone || "—"}</p>
-                    </div>
-                    <div className="space-y-1 col-span-2">
-                      <Label className="text-sm font-medium text-muted-foreground">Endereço</Label>
-                      <p className="text-base font-medium">{company?.address || "—"}</p>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-sm font-medium text-muted-foreground">Cidade</Label>
-                      <p className="text-base font-medium">{company?.city || "—"}</p>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-sm font-medium text-muted-foreground">Estado</Label>
-                      <p className="text-base font-medium">{company?.state || "—"}</p>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-sm font-medium text-muted-foreground">CEP</Label>
-                      <p className="text-base font-medium">{company?.zip_code || "—"}</p>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-sm font-medium text-muted-foreground">Taxa de Imposto (%)</Label>
-                      <p className="text-base font-medium">{company?.tax_rate_percentage || 0}%</p>
+                    
+                    <div className="p-4 bg-muted rounded-lg">
+                      <p className="text-sm text-muted-foreground">
+                        💡 Para alterar dados da empresa, entre em contato com o administrador.
+                      </p>
                     </div>
                   </div>
-                  
-                  <div className="p-4 bg-muted rounded-lg">
-                    <p className="text-sm text-muted-foreground">
-                      💡 Para alterar dados da empresa, entre em contato com o administrador.
-                    </p>
-                  </div>
-                </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -412,7 +525,12 @@ export default function Settings() {
             <Card>
               <CardHeader>
                 <CardTitle>Plano Atual</CardTitle>
-                <CardDescription>Visualização da assinatura da empresa</CardDescription>
+                <CardDescription>
+                  {isAdmin 
+                    ? "Gerencie a assinatura da empresa" 
+                    : "Visualização da assinatura da empresa"
+                  }
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {subscription ? (
@@ -435,11 +553,24 @@ export default function Settings() {
                       </div>
                     </div>
 
-                    <div className="p-4 bg-muted rounded-lg">
-                      <p className="text-sm text-muted-foreground">
-                        💡 Para alterar o plano, entre em contato com o administrador.
-                      </p>
-                    </div>
+                    {isAdmin ? (
+                      <div className="flex gap-2">
+                        <Button onClick={() => navigate("/plans")}>
+                          Alterar Plano
+                        </Button>
+                        <Button variant="outline" onClick={() => {
+                          toast.info("Funcionalidade em desenvolvimento");
+                        }}>
+                          Gerenciar Assinatura
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="p-4 bg-muted rounded-lg">
+                        <p className="text-sm text-muted-foreground">
+                          💡 Para alterar o plano, entre em contato com o administrador.
+                        </p>
+                      </div>
+                    )}
                   </>
                 ) : (
                   <>
