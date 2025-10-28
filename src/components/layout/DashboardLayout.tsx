@@ -22,17 +22,18 @@ import { useCompany } from "@/hooks/useCompany";
 import { useProfile } from "@/hooks/useProfile";
 import { FeatureBadge } from "@/components/FeatureBadge";
 import { useHasFeature } from "@/hooks/usePlanFeatures";
+import { useHasPermission, ModuleName, PermissionAction } from "@/hooks/usePermissions";
 
 const navigation = [
-  { name: "Dashboard", href: "/dashboard", icon: Home },
-  { name: "Imóveis", href: "/properties", icon: Building2 },
-  { name: "Clientes", href: "/clients", icon: Users },
-  { name: "Contratos", href: "/contracts", icon: FileText },
-  { name: "Financeiro", href: "/financial", icon: DollarSign },
-  { name: "Folha de Pagamento", href: "/payroll", icon: DollarSign },
-  { name: "Relatórios", href: "/reports", icon: BarChart3 },
-  { name: "Equipe", href: "/team", icon: Users },
-  { name: "Configurações", href: "/settings", icon: Settings },
+  { name: "Dashboard", href: "/dashboard", icon: Home, module: null, action: null },
+  { name: "Imóveis", href: "/properties", icon: Building2, module: "properties" as ModuleName, action: "view" as PermissionAction },
+  { name: "Clientes", href: "/clients", icon: Users, module: "clients" as ModuleName, action: "view" as PermissionAction },
+  { name: "Contratos", href: "/contracts", icon: FileText, module: "contracts" as ModuleName, action: "view" as PermissionAction },
+  { name: "Financeiro", href: "/financial", icon: DollarSign, module: "financial" as ModuleName, action: "view" as PermissionAction },
+  { name: "Folha de Pagamento", href: "/payroll", icon: DollarSign, module: "financial" as ModuleName, action: "view" as PermissionAction },
+  { name: "Relatórios", href: "/reports", icon: BarChart3, module: "reports" as ModuleName, action: "view" as PermissionAction },
+  { name: "Equipe", href: "/team", icon: Users, module: "users" as ModuleName, action: "view" as PermissionAction },
+  { name: "Configurações", href: "/settings", icon: Settings, module: "settings" as ModuleName, action: "view" as PermissionAction },
 ];
 
 interface DashboardLayoutProps {
@@ -50,6 +51,31 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   
   const hasFinancial = useHasFeature("financial_full");
   const hasReportsAdvanced = useHasFeature("reports_advanced");
+
+  // Verificar permissões para cada módulo
+  const hasPropertiesView = useHasPermission("properties", "view");
+  const hasClientsView = useHasPermission("clients", "view");
+  const hasContractsView = useHasPermission("contracts", "view");
+  const hasFinancialView = useHasPermission("financial", "view");
+  const hasReportsView = useHasPermission("reports", "view");
+  const hasUsersView = useHasPermission("users", "view");
+  const hasSettingsView = useHasPermission("settings", "view");
+
+  // Filtrar navegação baseado em permissões
+  const visibleNavigation = navigation.filter((item) => {
+    if (!item.module || !item.action) return true; // Dashboard sempre visível
+    
+    switch (item.module) {
+      case "properties": return hasPropertiesView;
+      case "clients": return hasClientsView;
+      case "contracts": return hasContractsView;
+      case "financial": return hasFinancialView;
+      case "reports": return hasReportsView;
+      case "users": return hasUsersView;
+      case "settings": return hasSettingsView;
+      default: return false;
+    }
+  });
 
   return (
     <div className="min-h-screen bg-secondary">
@@ -75,7 +101,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               </Button>
             </div>
             <nav className="flex-1 space-y-1 px-4">
-              {navigation.map((item) => {
+              {visibleNavigation.map((item) => {
                 const isActive = location.pathname === item.href;
                 return (
                   <Link
@@ -128,7 +154,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             </h1>
           </div>
           <nav className="flex-1 space-y-1 px-4 py-6">
-            {navigation.map((item) => {
+            {visibleNavigation.map((item) => {
               const isActive = location.pathname === item.href;
               const showBadge = 
                 (item.href === "/financial" && !hasFinancial) ||
