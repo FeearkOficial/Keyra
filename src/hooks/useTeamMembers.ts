@@ -82,6 +82,8 @@ export function useTeamMembers() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["team-members"] });
+      queryClient.invalidateQueries({ queryKey: ["team-payroll"] });
+      queryClient.invalidateQueries({ queryKey: ["payroll-calculation"] });
       toast.success("Usuário atualizado com sucesso!");
     },
     onError: (error: any) => {

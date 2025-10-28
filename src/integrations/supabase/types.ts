@@ -875,6 +875,16 @@ export type Database = {
         Args: { _role_id: string; _user_id: string }
         Returns: undefined
       }
+      calculate_broker_payment: {
+        Args: { _end_date: string; _start_date: string; _user_id: string }
+        Returns: {
+          benefits_total_cents: number
+          commission_total_cents: number
+          contract_details: Json
+          fixed_salary_cents: number
+          gross_total_cents: number
+        }[]
+      }
       check_user_limit: { Args: { _company_id: string }; Returns: boolean }
       create_custom_role: {
         Args: { _company_id: string; _description: string; _name: string }

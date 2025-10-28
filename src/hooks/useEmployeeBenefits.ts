@@ -67,6 +67,7 @@ export function useEmployeeBenefits(userId: string, startDate: string, endDate: 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["employee-benefits"] });
       queryClient.invalidateQueries({ queryKey: ["team-payroll"] });
+      queryClient.invalidateQueries({ queryKey: ["payroll-calculation"] });
       toast.success("Benefício adicionado com sucesso!");
     },
     onError: (error: any) => {
@@ -99,6 +100,7 @@ export function useEmployeeBenefits(userId: string, startDate: string, endDate: 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["employee-benefits"] });
       queryClient.invalidateQueries({ queryKey: ["team-payroll"] });
+      queryClient.invalidateQueries({ queryKey: ["payroll-calculation"] });
       toast.success("Benefício atualizado com sucesso!");
     },
     onError: (error: any) => {
@@ -118,6 +120,7 @@ export function useEmployeeBenefits(userId: string, startDate: string, endDate: 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["employee-benefits"] });
       queryClient.invalidateQueries({ queryKey: ["team-payroll"] });
+      queryClient.invalidateQueries({ queryKey: ["payroll-calculation"] });
       toast.success("Benefício removido com sucesso!");
     },
     onError: (error: any) => {
