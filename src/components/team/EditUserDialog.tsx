@@ -65,28 +65,19 @@ export function EditUserDialog({
       updateUserSchema.parse(formData);
       
       const updatePayload: any = {
-        full_name: formData.fullName,
-        role_id: formData.roleId,
-        admission_date: formData.admissionDate || null,
-        dismissal_date: formData.dismissalDate || null,
-        fixed_salary_cents: Math.round(formData.fixedSalary * 100),
-        default_commission_percentage: formData.defaultCommissionPercentage,
+        userId: user.user_id,
+        fullName: formData.fullName,
+        roleId: formData.roleId,
+        admissionDate: formData.admissionDate || null,
+        dismissalDate: formData.dismissalDate || null,
+        fixedSalaryCents: Math.round(formData.fixedSalary * 100),
       };
 
-      // Se data de demissão foi preenchida, inativar usuário
-      if (formData.dismissalDate) {
-        updatePayload.is_active = false;
-      }
-
-      // Só inclui senha se foi preenchida
       if (formData.password) {
         updatePayload.password = formData.password;
       }
       
-      await updateUser.mutateAsync({
-        userId: user.user_id,
-        ...updatePayload
-      });
+      await updateUser.mutateAsync(updatePayload);
       
       onOpenChange(false);
       setFormData({ 
