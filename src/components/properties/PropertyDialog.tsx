@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useCompany } from "@/hooks/useCompany";
+import { useClients } from "@/hooks/useClients";
 import type { Tables } from "@/integrations/supabase/types";
 import { ImageUpload, PropertyImage } from "./ImageUpload";
 
@@ -38,6 +39,7 @@ const propertySchema = z.object({
   status: z.string().min(1, "Selecione o status"),
   price_cents: z.number().min(0, "Preço deve ser positivo"),
   rental_price_cents: z.number().optional(),
+  client_id: z.string().min(1, "Selecione o cliente proprietário"),
   address: z.string().min(5, "Endereço deve ter pelo menos 5 caracteres"),
   city: z.string().min(2, "Cidade obrigatória"),
   state: z.string().min(2, "Estado obrigatório"),
@@ -66,6 +68,7 @@ interface PropertyDialogProps {
 
 export function PropertyDialog({ open, onOpenChange, property, onSave }: PropertyDialogProps) {
   const { data: company, isLoading: isLoadingCompany } = useCompany();
+  const { clients, isLoading: isLoadingClients } = useClients();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<PropertyFormData>({
@@ -76,6 +79,7 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
       status: "",
       price_cents: 0,
       rental_price_cents: undefined,
+      client_id: "",
       address: "",
       city: "",
       state: "",
@@ -97,6 +101,7 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
         status: property.status,
         price_cents: property.price_cents,
         rental_price_cents: property.rental_price_cents || undefined,
+        client_id: (property as any).client_id || "",
         address: property.address,
         city: property.city,
         state: property.state,
@@ -115,6 +120,7 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
         status: "",
         price_cents: 0,
         rental_price_cents: undefined,
+        client_id: "",
         address: "",
         city: "",
         state: "",
@@ -194,6 +200,31 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
                   <FormControl>
                     <Input placeholder="Ex: Apartamento Moderno no Centro" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="client_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Cliente Proprietário *</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione o cliente" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {clients?.map((client) => (
+                        <SelectItem key={client.id} value={client.id}>
+                          {client.full_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -480,11 +511,11 @@ export function PropertyDialog({ open, onOpenChange, property, onSave }: Propert
               <Button 
                 type="submit" 
                 className="gradient-primary" 
-                disabled={isSubmitting || isLoadingCompany || !company}
+                disabled={isSubmitting || isLoadingCompany || isLoadingClients || !company}
               >
                 {isSubmitting 
                   ? "Salvando..." 
-                  : isLoadingCompany 
+                  : (isLoadingCompany || isLoadingClients)
                     ? "Carregando..." 
                     : property ? "Atualizar" : "Criar"}
               </Button>

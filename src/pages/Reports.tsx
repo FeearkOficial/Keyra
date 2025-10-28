@@ -163,7 +163,7 @@ export default function Reports() {
                   {Object.entries(propertiesByType).map(([type, count]) => (
                     <div key={type} className="flex items-center justify-between">
                       <span className="font-medium">{type}</span>
-                      <span className="text-muted-foreground">{count} imóveis</span>
+                      <span className="text-muted-foreground">{count as number} imóveis</span>
                     </div>
                   ))}
                   {Object.keys(propertiesByType).length === 0 && (

@@ -13,11 +13,15 @@ export function useProperties() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("properties")
-        .select("*")
+        .select(`
+          *,
+          client:clients(id, full_name),
+          created_by_user:profiles!properties_created_by_fkey(user_id, full_name)
+        `)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return data as Tables<"properties">[];
+      return data as any[];
     },
     enabled: !!company,
   });
@@ -43,9 +47,15 @@ export function useProperties() {
         }
       }
 
+      // Buscar o user_id do usuário logado
+      const { data: { user } } = await supabase.auth.getUser();
+
       const { data, error } = await supabase
         .from("properties")
-        .insert(property)
+        .insert({
+          ...property,
+          created_by: user?.id || null,
+        })
         .select()
         .single();
 

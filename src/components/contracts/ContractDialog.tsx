@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useBrokers } from "@/hooks/useBrokers";
+import { useDefaultCommission } from "@/hooks/useDefaultCommission";
 import { toast } from "@/hooks/use-toast";
 
 // Função para gerar número único de contrato
@@ -95,6 +96,9 @@ export function ContractDialog({
     },
   });
 
+  const watchBrokerId = form.watch("broker_id");
+  const { percentage: defaultCommission } = useDefaultCommission(watchBrokerId);
+
   useEffect(() => {
     if (contract) {
       form.reset({
@@ -162,6 +166,19 @@ export function ContractDialog({
       }
     }
   }, [watchPropertyId, watchContractType, properties, contract, form]);
+
+  // Preencher % de comissão automaticamente quando corretor for selecionado
+  useEffect(() => {
+    if (watchBrokerId && defaultCommission !== null && defaultCommission !== undefined && !contract) {
+      form.setValue("commission_percentage", defaultCommission);
+      if (defaultCommission > 0) {
+        toast({
+          title: "Comissão preenchida automaticamente",
+          description: `${defaultCommission}% (padrão do corretor)`,
+        });
+      }
+    }
+  }, [watchBrokerId, defaultCommission, contract, form]);
 
   const handleSubmit = (data: ContractFormValues) => {
     // Validar se value_cents está preenchido
@@ -421,7 +438,14 @@ export function ContractDialog({
                 name="commission_percentage"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Comissão (%)</FormLabel>
+                    <FormLabel className="flex items-center gap-2">
+                      Comissão (%)
+                      {watchBrokerId && defaultCommission !== null && defaultCommission !== undefined && (
+                        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
+                          ✓ {defaultCommission}% (padrão)
+                        </span>
+                      )}
+                    </FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -435,6 +459,11 @@ export function ContractDialog({
                         value={field.value ?? ""}
                       />
                     </FormControl>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {watchBrokerId 
+                        ? "Preenchido com % padrão do corretor. Você pode editá-lo."
+                        : "Selecione um corretor para preencher automaticamente"}
+                    </p>
                     <FormMessage />
                   </FormItem>
                 )}

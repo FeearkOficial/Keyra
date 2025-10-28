@@ -15,6 +15,7 @@ const updateUserSchema = z.object({
   admissionDate: z.string().optional(),
   dismissalDate: z.string().optional(),
   fixedSalary: z.number().min(0, "Salário não pode ser negativo").optional(),
+  defaultCommissionPercentage: z.number().min(0).max(100).optional(),
 });
 
 export function EditUserDialog({ 
@@ -35,6 +36,7 @@ export function EditUserDialog({
     admissionDate: "",
     dismissalDate: "",
     fixedSalary: 0,
+    defaultCommissionPercentage: 0,
   });
   const [error, setError] = useState("");
 
@@ -47,6 +49,7 @@ export function EditUserDialog({
         admissionDate: user.admission_date || "",
         dismissalDate: user.dismissal_date || "",
         fixedSalary: user.fixed_salary_cents ? user.fixed_salary_cents / 100 : 0,
+        defaultCommissionPercentage: (user as any).default_commission_percentage || 0,
       });
       setError(null);
     }
@@ -61,26 +64,29 @@ export function EditUserDialog({
     try {
       updateUserSchema.parse(formData);
       
-      const updateData: any = {
-        userId: user.user_id,
-        fullName: formData.fullName,
-        roleId: formData.roleId,
-        admissionDate: formData.admissionDate || undefined,
-        dismissalDate: formData.dismissalDate || undefined,
-        fixedSalaryCents: Math.round((formData.fixedSalary || 0) * 100),
+      const updatePayload: any = {
+        full_name: formData.fullName,
+        role_id: formData.roleId,
+        admission_date: formData.admissionDate || null,
+        dismissal_date: formData.dismissalDate || null,
+        fixed_salary_cents: Math.round(formData.fixedSalary * 100),
+        default_commission_percentage: formData.defaultCommissionPercentage,
       };
 
       // Se data de demissão foi preenchida, inativar usuário
       if (formData.dismissalDate) {
-        updateData.isActive = false;
+        updatePayload.is_active = false;
       }
 
       // Só inclui senha se foi preenchida
       if (formData.password) {
-        updateData.password = formData.password;
+        updatePayload.password = formData.password;
       }
       
-      await updateUser.mutateAsync(updateData);
+      await updateUser.mutateAsync({
+        userId: user.user_id,
+        ...updatePayload
+      });
       
       onOpenChange(false);
       setFormData({ 
@@ -90,6 +96,7 @@ export function EditUserDialog({
         admissionDate: "",
         dismissalDate: "",
         fixedSalary: 0,
+        defaultCommissionPercentage: 0,
       });
     } catch (err: any) {
       if (err instanceof z.ZodError) {
@@ -197,22 +204,36 @@ export function EditUserDialog({
             </Select>
           </div>
           
-          <div>
-            <Label>Salário Fixo (R$)</Label>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              value={formData.fixedSalary}
-              onChange={(e) =>
-                setFormData({ ...formData, fixedSalary: parseFloat(e.target.value) || 0 })
-              }
-              placeholder="0,00"
-            />
-            <p className="text-xs text-muted-foreground mt-1">
-              Salário fixo mensal do colaborador
-            </p>
-          </div>
+            <div>
+              <Label>Salário Fixo (R$)</Label>
+              <Input
+                type="number"
+                value={formData.fixedSalary}
+                onChange={(e) => setFormData({ ...formData, fixedSalary: parseFloat(e.target.value) || 0 })}
+                placeholder="0.00"
+              />
+            </div>
+
+            {/* Comissão padrão */}
+            {formData.roleId && roles.find(r => r.id === formData.roleId)?.name && 
+             ['Administrador', 'Gestor Comercial', 'Corretor'].includes(roles.find(r => r.id === formData.roleId)!.name) && (
+              <div className="space-y-2">
+                <Label htmlFor="defaultCommission">Comissão Padrão (%)</Label>
+                <Input
+                  id="defaultCommission"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  value={formData.defaultCommissionPercentage}
+                  onChange={(e) => setFormData({ ...formData, defaultCommissionPercentage: parseFloat(e.target.value) || 0 })}
+                  placeholder="0.00"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Porcentagem padrão de comissão em novos contratos
+                </p>
+              </div>
+            )}
 
           {error && (
             <p className="text-sm text-destructive">{error}</p>

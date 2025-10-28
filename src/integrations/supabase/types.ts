@@ -512,6 +512,7 @@ export type Database = {
           avatar_url: string | null
           company_id: string | null
           created_at: string
+          default_commission_percentage: number | null
           dismissal_date: string | null
           fixed_salary_cents: number | null
           full_name: string | null
@@ -527,6 +528,7 @@ export type Database = {
           avatar_url?: string | null
           company_id?: string | null
           created_at?: string
+          default_commission_percentage?: number | null
           dismissal_date?: string | null
           fixed_salary_cents?: number | null
           full_name?: string | null
@@ -542,6 +544,7 @@ export type Database = {
           avatar_url?: string | null
           company_id?: string | null
           created_at?: string
+          default_commission_percentage?: number | null
           dismissal_date?: string | null
           fixed_salary_cents?: number | null
           full_name?: string | null
@@ -576,8 +579,10 @@ export type Database = {
           bathrooms: number | null
           bedrooms: number | null
           city: string
+          client_id: string | null
           company_id: string
           created_at: string
+          created_by: string | null
           description: string | null
           features: Json | null
           id: string
@@ -598,8 +603,10 @@ export type Database = {
           bathrooms?: number | null
           bedrooms?: number | null
           city: string
+          client_id?: string | null
           company_id: string
           created_at?: string
+          created_by?: string | null
           description?: string | null
           features?: Json | null
           id?: string
@@ -620,8 +627,10 @@ export type Database = {
           bathrooms?: number | null
           bedrooms?: number | null
           city?: string
+          client_id?: string | null
           company_id?: string
           created_at?: string
+          created_by?: string | null
           description?: string | null
           features?: Json | null
           id?: string
@@ -637,6 +646,13 @@ export type Database = {
           zip_code?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "properties_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "properties_company_id_fkey"
             columns: ["company_id"]
