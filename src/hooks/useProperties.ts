@@ -16,7 +16,7 @@ export function useProperties() {
         .select(`
           *,
           client:clients(id, full_name),
-          created_by_user:profiles!properties_created_by_fkey(user_id, full_name)
+          created_by_user:profiles(user_id, full_name)
         `)
         .order("created_at", { ascending: false });
 
@@ -28,6 +28,13 @@ export function useProperties() {
 
   const createMutation = useMutation({
     mutationFn: async (property: TablesInsert<"properties">) => {
+      // Verificar se sessão está ativa
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError || !session) {
+        throw new Error("Sua sessão expirou. Por favor, faça login novamente.");
+      }
+
       // Verificar limites antes de criar
       if (company?.id) {
         const { data: limits } = await supabase
@@ -48,13 +55,17 @@ export function useProperties() {
       }
 
       // Buscar o user_id do usuário logado
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error("Usuário não autenticado. Faça login novamente.");
+      }
 
       const { data, error } = await supabase
         .from("properties")
         .insert({
           ...property,
-          created_by: user?.id || null,
+          created_by: user.id,
         })
         .select()
         .single();
@@ -66,8 +77,31 @@ export function useProperties() {
       queryClient.invalidateQueries({ queryKey: ["properties"] });
       toast({ title: "Imóvel criado com sucesso" });
     },
-    onError: () => {
-      toast({ title: "Erro ao criar imóvel", variant: "destructive" });
+    onError: (error: any) => {
+      console.error("Erro ao criar imóvel:", error);
+      
+      if (error.message?.includes("session") || error.message?.includes("autenticado")) {
+        toast({ 
+          title: "Sessão expirada", 
+          description: "Faça login novamente para continuar.",
+          variant: "destructive" 
+        });
+        setTimeout(() => {
+          window.location.href = "/auth";
+        }, 2000);
+      } else if (error.message?.includes("limite")) {
+        toast({ 
+          title: "Limite atingido", 
+          description: error.message,
+          variant: "destructive" 
+        });
+      } else {
+        toast({ 
+          title: "Erro ao criar imóvel", 
+          description: error.message || "Ocorreu um erro desconhecido",
+          variant: "destructive" 
+        });
+      }
     },
   });
 
