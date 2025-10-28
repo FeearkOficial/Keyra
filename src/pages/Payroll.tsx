@@ -2,6 +2,7 @@ import { useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTeamPayroll } from "@/hooks/usePayrollCalculation";
+import { useCompany } from "@/hooks/useCompany";
 import { Button } from "@/components/ui/button";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -11,8 +12,11 @@ import { ptBR } from "date-fns/locale";
 import { FeatureGuard } from "@/components/FeatureGuard";
 import { BenefitsDialog } from "@/components/payroll/BenefitsDialog";
 import { EditSalaryDialog } from "@/components/payroll/EditSalaryDialog";
+import { exportPayrollPDF } from "@/lib/pdf-export";
+import { toast } from "sonner";
 
 export default function Payroll() {
+  const { data: company } = useCompany();
   const [dateRange, setDateRange] = useState({
     from: startOfMonth(new Date()),
     to: endOfMonth(new Date()),
@@ -44,6 +48,25 @@ export default function Payroll() {
       style: "currency",
       currency: "BRL",
     }).format(cents / 100);
+  };
+
+  const handleExportPDF = () => {
+    if (!payroll || !company) {
+      toast.error("Não há dados para exportar");
+      return;
+    }
+
+    try {
+      exportPayrollPDF(
+        payroll as any,
+        company,
+        { from: new Date(dateRange.from), to: new Date(dateRange.to) }
+      );
+      toast.success("PDF exportado com sucesso!");
+    } catch (error) {
+      console.error("Erro ao exportar PDF:", error);
+      toast.error("Erro ao exportar PDF");
+    }
   };
 
   return (

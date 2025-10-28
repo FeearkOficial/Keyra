@@ -1,5 +1,6 @@
 import { useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { PermissionGuard } from "@/components/PermissionGuard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -99,10 +100,12 @@ export default function Contracts() {
             <h1 className="text-3xl font-bold">Contratos</h1>
             <p className="text-muted-foreground">Gerencie seus contratos</p>
           </div>
-          <Button onClick={handleNewContract}>
-            <Plus className="mr-2 h-4 w-4" />
-            Novo Contrato
-          </Button>
+          <PermissionGuard module="contracts" action="create">
+            <Button onClick={handleNewContract} className="gradient-primary shadow-primary">
+              <Plus className="mr-2 h-4 w-4" />
+              Novo Contrato
+            </Button>
+          </PermissionGuard>
         </div>
 
         <Card>

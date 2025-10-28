@@ -29,6 +29,7 @@ import { Camera } from "lucide-react";
 import { useProperties } from "@/hooks/useProperties";
 import { useCompany } from "@/hooks/useCompany";
 import { PropertyDialog } from "@/components/properties/PropertyDialog";
+import { PermissionGuard } from "@/components/PermissionGuard";
 import type { Tables } from "@/integrations/supabase/types";
 
 const statusColors = {
@@ -119,14 +120,16 @@ export default function Properties() {
               Gerencie seu portfólio de imóveis
             </p>
           </div>
-          <Button 
-            className="gradient-primary shadow-primary" 
-            onClick={handleNewProperty}
-            disabled={isLoadingCompany || !company}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Novo Imóvel
-          </Button>
+          <PermissionGuard module="properties" action="create">
+            <Button 
+              className="gradient-primary shadow-primary" 
+              onClick={handleNewProperty}
+              disabled={isLoadingCompany || !company}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Novo Imóvel
+            </Button>
+          </PermissionGuard>
         </div>
 
         {/* Filters */}
@@ -252,6 +255,16 @@ export default function Properties() {
                     <MapPin className="h-4 w-4 mr-1" />
                     <span className="line-clamp-1">{property.address}</span>
                   </div>
+                  {(property as any).client && (
+                    <div className="text-xs text-muted-foreground mt-1">
+                      Cliente: <span className="font-medium">{(property as any).client.full_name}</span>
+                    </div>
+                  )}
+                  {(property as any).created_by_user && (
+                    <Badge variant="outline" className="text-xs mt-1">
+                      Cadastrado por: {(property as any).created_by_user.full_name}
+                    </Badge>
+                  )}
                 </div>
               </CardHeader>
               <CardContent>
@@ -282,20 +295,24 @@ export default function Properties() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleEditProperty(property)}
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleDeleteClick(property.id)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  <PermissionGuard module="properties" action="edit">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleEditProperty(property)}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </PermissionGuard>
+                  <PermissionGuard module="properties" action="delete">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleDeleteClick(property.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </PermissionGuard>
                 </div>
               </CardFooter>
             </Card>

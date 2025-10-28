@@ -9,12 +9,15 @@ import { useClients } from "@/hooks/useClients";
 import { useContracts } from "@/hooks/useContracts";
 import { useFinancial } from "@/hooks/useFinancial";
 import { useTeamPerformance } from "@/hooks/useTeamPerformance";
+import { useCompany } from "@/hooks/useCompany";
+import { exportReportPDF } from "@/lib/pdf-export";
 import { FeatureGuard } from "@/components/FeatureGuard";
 import { FeatureBadge } from "@/components/FeatureBadge";
 import { useHasFeature } from "@/hooks/usePlanFeatures";
 import { toast } from "sonner";
 
 export default function Reports() {
+  const { data: company } = useCompany();
   const hasReportsExport = useHasFeature("reports_export");
   const hasReportsAdvanced = useHasFeature("reports_advanced");
   const hasBIAdvanced = useHasFeature("bi_advanced");
@@ -22,7 +25,7 @@ export default function Reports() {
   const { clients } = useClients();
   const { contracts } = useContracts();
   const { transactions } = useFinancial();
-  const { data: performanceData = [], isLoading: isLoadingPerformance } = useTeamPerformance();
+  const { data: teamPerformance = [], isLoading: isLoadingPerformance } = useTeamPerformance();
 
   const propertiesByType = properties.reduce((acc, prop) => {
     acc[prop.type] = (acc[prop.type] || 0) + 1;
@@ -57,8 +60,44 @@ export default function Reports() {
       .reduce((acc, t) => acc + (t.net_amount_cents || t.amount_cents || 0), 0),
   };
 
-  const handleExport = () => {
-    toast.success("Exportando relatório...");
+  const handleExportProperties = () => {
+    if (!company) return;
+    try {
+      exportReportPDF("properties", properties || [], company, "Relatório de Imóveis");
+      toast.success("Relatório de imóveis exportado!");
+    } catch (error) {
+      toast.error("Erro ao exportar relatório");
+    }
+  };
+
+  const handleExportContracts = () => {
+    if (!company) return;
+    try {
+      exportReportPDF("contracts", contracts || [], company, "Relatório de Contratos");
+      toast.success("Relatório de contratos exportado!");
+    } catch (error) {
+      toast.error("Erro ao exportar relatório");
+    }
+  };
+
+  const handleExportFinancial = () => {
+    if (!company) return;
+    try {
+      exportReportPDF("financial", transactions || [], company, "Relatório Financeiro");
+      toast.success("Relatório financeiro exportado!");
+    } catch (error) {
+      toast.error("Erro ao exportar relatório");
+    }
+  };
+
+  const handleExportTeamPerformance = () => {
+    if (!company) return;
+    try {
+      exportReportPDF("team-performance", teamPerformance || [], company, "Desempenho da Equipe");
+      toast.success("Relatório de desempenho exportado!");
+    } catch (error) {
+      toast.error("Erro ao exportar relatório");
+    }
   };
 
   return (
@@ -80,7 +119,7 @@ export default function Reports() {
               </Button>
             }
           >
-            <Button onClick={handleExport} variant="outline" className="gap-2">
+            <Button onClick={handleExportProperties} variant="outline" className="gap-2">
               <Download className="h-4 w-4" />
               Exportar
             </Button>
@@ -297,7 +336,7 @@ export default function Reports() {
                 <CardContent>
                   {isLoadingPerformance ? (
                     <p className="text-center py-8">Carregando...</p>
-                  ) : performanceData.length === 0 ? (
+                  ) : teamPerformance.length === 0 ? (
                     <p className="text-center py-8 text-muted-foreground">Nenhum dado disponível</p>
                   ) : (
                     <Table>
@@ -312,7 +351,7 @@ export default function Reports() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {performanceData.map((broker: any) => (
+                        {teamPerformance.map((broker: any) => (
                           <TableRow key={broker.broker_id}>
                             <TableCell className="font-medium">{broker.broker_name}</TableCell>
                             <TableCell className="text-right">{broker.contracts_count}</TableCell>

@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 export type ModuleName = 
   | "properties"
   | "clients"
+  | "contracts"
   | "financial"
   | "reports"
   | "portal"
