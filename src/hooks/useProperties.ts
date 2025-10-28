@@ -11,17 +11,34 @@ export function useProperties() {
   const query = useQuery({
     queryKey: ["properties", company?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("properties")
-        .select(`
-          *,
-          client:clients(id, full_name),
-          created_by_user:profiles(user_id, full_name)
-        `)
-        .order("created_at", { ascending: false });
+      if (!company?.id) throw new Error("Company ID não encontrado");
 
-      if (error) throw error;
-      return data as any[];
+      try {
+        const { data, error } = await supabase
+          .from("properties")
+          .select(`
+            *,
+            client:clients(id, full_name),
+            created_by_user:profiles(user_id, full_name)
+          `)
+          .eq("company_id", company.id)
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        return data as any[];
+      } catch (e) {
+        console.error("Erro ao buscar imóveis (com relações). Fallback ativado:", e);
+        
+        // Fallback: busca simples sem relacionamentos
+        const { data, error } = await supabase
+          .from("properties")
+          .select("*")
+          .eq("company_id", company.id)
+          .order("created_at", { ascending: false });
+        
+        if (error) throw error;
+        return data as any[];
+      }
     },
     enabled: !!company,
   });
@@ -73,8 +90,13 @@ export function useProperties() {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["properties"] });
+    onSuccess: (newProperty) => {
+      // Atualização otimista do cache
+      queryClient.setQueryData(["properties", company?.id], (old: any[] | undefined) => 
+        [newProperty, ...(old ?? [])]
+      );
+      // Invalidar para refetch com dados atualizados
+      queryClient.invalidateQueries({ queryKey: ["properties", company?.id] });
       toast({ title: "Imóvel criado com sucesso" });
     },
     onError: (error: any) => {
