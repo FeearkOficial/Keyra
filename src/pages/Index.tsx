@@ -72,7 +72,7 @@ export default function Index() {
           description: planDescriptions[plan.name] || "Plano completo para sua imobiliária",
           features: [
             `Até ${plan.max_users} usuários`,
-            plan.max_properties === -1 
+            plan.max_properties === -1 || plan.max_properties >= 999999
               ? "Imóveis ilimitados" 
               : `Até ${plan.max_properties} imóveis ativos`,
             "Gestão de clientes",
