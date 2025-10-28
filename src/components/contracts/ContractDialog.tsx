@@ -187,7 +187,7 @@ export function ContractDialog({
 
     console.log("✅ Dados do contrato corrigidos:", submitData);
     onSubmit(submitData);
-    onOpenChange(false);
+    // Não fechar o diálogo imediatamente - deixar onSuccess cuidar disso
   };
 
   return (
@@ -505,8 +505,14 @@ export function ContractDialog({
               >
                 Cancelar
               </Button>
-              <Button type="submit">
-                {contract ? "Salvar Alterações" : "Criar Contrato"}
+              <Button 
+                type="submit"
+                disabled={form.formState.isSubmitting}
+              >
+                {form.formState.isSubmitting 
+                  ? "Salvando..." 
+                  : (contract ? "Salvar Alterações" : "Criar Contrato")
+                }
               </Button>
             </div>
           </form>

@@ -28,9 +28,10 @@ export function useContracts() {
 
   const createMutation = useMutation({
     mutationFn: async (contract: TablesInsert<"contracts">) => {
-      // Sanitizar valores vazios antes de enviar
+      // Garantir que company_id está sempre presente
       const sanitizedContract = {
         ...contract,
+        company_id: contract.company_id ?? company?.id,
         end_date: contract.end_date || null,
         payment_method: contract.payment_method || null,
         terms: contract.terms || null,
@@ -38,14 +39,11 @@ export function useContracts() {
         commission_amount_cents: contract.commission_amount_cents || null,
       };
 
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from("contracts")
-        .insert(sanitizedContract)
-        .select()
-        .single();
+        .insert(sanitizedContract);
 
       if (error) throw error;
-      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
@@ -59,8 +57,12 @@ export function useContracts() {
       if (error.code === '23505') {
         errorMessage = "Número de contrato já existe. Por favor, tente novamente.";
       } else if (error.code === '23502') {
-        // Extrair o campo que está faltando
-        const missingField = error.message?.match(/column "(\w+)"/)?.[1];
+        // Extrair o campo que está faltando de error.details ou error.message
+        const missingField = 
+          error.details?.match(/column "(\w+)"/)?.[1] ||
+          error.message?.match(/column "(\w+)"/)?.[1] ||
+          error.message?.match(/null value in column "(\w+)"/)?.[1];
+        
         const fieldNames: Record<string, string> = {
           company_id: "Empresa não identificada",
           contract_number: "Número do contrato é obrigatório",
@@ -72,7 +74,7 @@ export function useContracts() {
         };
         errorMessage = missingField && fieldNames[missingField] 
           ? fieldNames[missingField]
-          : "Preencha todos os campos obrigatórios";
+          : error.message || "Preencha todos os campos obrigatórios";
       } else if (error.code === '23503') {
         errorMessage = "Imóvel, cliente ou corretor selecionado é inválido";
       } else if (error.code === '42501') {
@@ -113,8 +115,12 @@ export function useContracts() {
       if (error.code === '23505') {
         errorMessage = "Número de contrato já existe. Use outro número.";
       } else if (error.code === '23502') {
-        // Extrair o campo que está faltando
-        const missingField = error.message?.match(/column "(\w+)"/)?.[1];
+        // Extrair o campo que está faltando de error.details ou error.message
+        const missingField = 
+          error.details?.match(/column "(\w+)"/)?.[1] ||
+          error.message?.match(/column "(\w+)"/)?.[1] ||
+          error.message?.match(/null value in column "(\w+)"/)?.[1];
+        
         const fieldNames: Record<string, string> = {
           company_id: "Empresa não identificada",
           contract_number: "Número do contrato é obrigatório",
@@ -126,7 +132,7 @@ export function useContracts() {
         };
         errorMessage = missingField && fieldNames[missingField] 
           ? fieldNames[missingField]
-          : "Preencha todos os campos obrigatórios";
+          : error.message || "Preencha todos os campos obrigatórios";
       } else if (error.code === '23503') {
         errorMessage = "Imóvel, cliente ou corretor selecionado é inválido";
       } else if (error.code === '42501') {
@@ -164,8 +170,8 @@ export function useContracts() {
   return {
     contracts: query.data ?? [],
     isLoading: query.isLoading,
-    createContract: createMutation.mutate,
-    updateContract: updateMutation.mutate,
+    createContract: createMutation.mutateAsync,
+    updateContract: updateMutation.mutateAsync,
     deleteContract: deleteMutation.mutate,
   };
 }

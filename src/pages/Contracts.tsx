@@ -34,7 +34,7 @@ export default function Contracts() {
     return matchesSearch && matchesStatus;
   });
 
-  const handleSubmit = (data: any) => {
+  const handleSubmit = async (data: any) => {
     if (!company?.id || !user?.id) return;
 
     const contractData = {
@@ -45,10 +45,17 @@ export default function Contracts() {
     
     console.log("📄 Dados do contrato a serem enviados:", contractData);
 
-    if (editingContract) {
-      updateContract({ id: editingContract.id, ...contractData });
-    } else {
-      createContract(contractData);
+    try {
+      if (editingContract) {
+        await updateContract({ id: editingContract.id, ...contractData });
+      } else {
+        await createContract(contractData);
+      }
+      // Fechar o diálogo apenas em caso de sucesso
+      setDialogOpen(false);
+    } catch (error) {
+      // Erro já foi tratado pelo hook useContracts
+      console.error("Erro ao salvar contrato:", error);
     }
   };
 
