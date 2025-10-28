@@ -7,16 +7,17 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, FileText, Search, Pencil } from "lucide-react";
+import { Plus, FileText, Search, Pencil, Trash2 } from "lucide-react";
 import { useContracts } from "@/hooks/useContracts";
 import { useProperties } from "@/hooks/useProperties";
 import { useClients } from "@/hooks/useClients";
 import { useCompany } from "@/hooks/useCompany";
 import { useAuth } from "@/contexts/AuthContext";
 import { ContractDialog } from "@/components/contracts/ContractDialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 export default function Contracts() {
-  const { contracts, createContract, updateContract, isLoading } = useContracts();
+  const { contracts, createContract, updateContract, deleteContract, isLoading } = useContracts();
   const { properties } = useProperties();
   const { clients } = useClients();
   const { data: company } = useCompany();
@@ -25,6 +26,8 @@ export default function Contracts() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingContract, setEditingContract] = useState<any>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [contractToDelete, setContractToDelete] = useState<any>(null);
 
   const filteredContracts = contracts.filter((contract) => {
     const matchesSearch =
@@ -76,6 +79,19 @@ export default function Contracts() {
   const handleEditContract = (contract: any) => {
     setEditingContract(contract);
     setDialogOpen(true);
+  };
+
+  const handleDeleteClick = (contract: any) => {
+    setContractToDelete(contract);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (contractToDelete) {
+      deleteContract(contractToDelete.id);
+      setDeleteDialogOpen(false);
+      setContractToDelete(null);
+    }
   };
 
   const statusColors: Record<string, string> = {
@@ -209,13 +225,26 @@ export default function Contracts() {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleEditContract(contract)}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
+                        <div className="flex items-center gap-1">
+                          <PermissionGuard module="contracts" action="edit">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleEditContract(contract)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          </PermissionGuard>
+                          <PermissionGuard module="contracts" action="delete">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleDeleteClick(contract)}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </PermissionGuard>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -233,6 +262,24 @@ export default function Contracts() {
           clients={clients || []}
           onSubmit={handleSubmit}
         />
+
+        <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
+              <AlertDialogDescription>
+                Tem certeza que deseja excluir o contrato <strong>{contractToDelete?.contract_number}</strong>?
+                Esta ação não pode ser desfeita.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                Excluir
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </DashboardLayout>
   );
