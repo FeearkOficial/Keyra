@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,7 +19,29 @@ serve(async (req) => {
 
   try {
     logStep("Function started");
-    const { token, password, fullName } = await req.json();
+    
+    // Validate input
+    const acceptSchema = z.object({
+      token: z.string().uuid(),
+      password: z.string().min(8).max(100),
+      fullName: z.string().min(1).max(100),
+    });
+
+    const requestBody = await req.json();
+    const validationResult = acceptSchema.safeParse(requestBody);
+    
+    if (!validationResult.success) {
+      logStep("Validation failed", validationResult.error.issues);
+      return new Response(
+        JSON.stringify({ 
+          error: 'Dados inválidos', 
+          details: validationResult.error.issues 
+        }), 
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const { token, password, fullName } = validationResult.data;
     logStep("Request data received");
 
     const supabaseClient = createClient(

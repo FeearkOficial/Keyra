@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.76.1";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -21,14 +22,30 @@ serve(async (req) => {
   }
 
   try {
-    const { email, password, fullName, roleId, admissionDate, dismissalDate }: CreateUserRequest = await req.json();
+    // Validate input
+    const createUserSchema = z.object({
+      email: z.string().email().max(255),
+      password: z.string().min(8).max(100),
+      fullName: z.string().min(1).max(100),
+      roleId: z.string().uuid(),
+      admissionDate: z.string().optional().nullable(),
+      dismissalDate: z.string().optional().nullable(),
+    });
 
-    if (!email || !password || !fullName || !roleId) {
+    const requestBody = await req.json();
+    const validationResult = createUserSchema.safeParse(requestBody);
+    
+    if (!validationResult.success) {
       return new Response(
-        JSON.stringify({ error: 'Dados obrigatórios ausentes' }),
+        JSON.stringify({ 
+          error: 'Dados inválidos', 
+          details: validationResult.error.issues 
+        }), 
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    const { email, password, fullName, roleId, admissionDate, dismissalDate } = validationResult.data;
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;

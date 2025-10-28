@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.76.1";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -22,13 +23,31 @@ serve(async (req) => {
   }
 
   try {
-    const { userId, fullName, password, roleId, admissionDate, dismissalDate, fixedSalaryCents }: UpdateUserRequest = await req.json();
+    // Validate input
+    const updateUserSchema = z.object({
+      userId: z.string().uuid(),
+      fullName: z.string().min(1).max(100).optional(),
+      password: z.string().min(8).max(100).optional(),
+      roleId: z.string().uuid().optional(),
+      admissionDate: z.string().optional().nullable(),
+      dismissalDate: z.string().optional().nullable(),
+      fixedSalaryCents: z.number().int().min(0).optional(),
+    });
 
-    if (!userId) {
-      return new Response(JSON.stringify({ error: 'ID do usuário é obrigatório' }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
+    const requestBody = await req.json();
+    const validationResult = updateUserSchema.safeParse(requestBody);
+    
+    if (!validationResult.success) {
+      return new Response(
+        JSON.stringify({ 
+          error: 'Dados inválidos', 
+          details: validationResult.error.issues 
+        }), 
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
+
+    const { userId, fullName, password, roleId, admissionDate, dismissalDate, fixedSalaryCents } = validationResult.data;
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;

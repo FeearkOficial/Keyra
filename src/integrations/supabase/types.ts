@@ -275,6 +275,53 @@ export type Database = {
           },
         ]
       }
+      employee_benefits: {
+        Row: {
+          amount_cents: number
+          benefit_type: string
+          company_id: string
+          created_at: string
+          description: string | null
+          id: string
+          payment_date: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          benefit_type: string
+          company_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          payment_date: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          benefit_type?: string
+          company_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          payment_date?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_benefits_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       financial_transactions: {
         Row: {
           amount_cents: number
