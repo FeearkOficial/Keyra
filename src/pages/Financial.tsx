@@ -156,170 +156,170 @@ export default function Financial() {
             <h1 className="text-3xl font-bold">Financeiro</h1>
             <p className="text-muted-foreground">Controle suas finanças</p>
           </div>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <PermissionGuard module="financial" action="create">
+          <PermissionGuard module="financial" action="create">
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogTrigger asChild>
                 <Button>
                   <Plus className="mr-2 h-4 w-4" />
                   Nova Transação
                 </Button>
-              </PermissionGuard>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Adicionar Transação</DialogTitle>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="transaction_type">Tipo *</Label>
-                    <Select
-                      value={formData.transaction_type}
-                      onValueChange={(value) => setFormData({ ...formData, transaction_type: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="income">Receita</SelectItem>
-                        <SelectItem value="expense">Despesa</SelectItem>
-                      </SelectContent>
-                    </Select>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Adicionar Transação</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="transaction_type">Tipo *</Label>
+                      <Select
+                        value={formData.transaction_type}
+                        onValueChange={(value) => setFormData({ ...formData, transaction_type: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="income">Receita</SelectItem>
+                          <SelectItem value="expense">Despesa</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="category">Categoria *</Label>
+                      <Select
+                        value={formData.category}
+                        onValueChange={(value) => setFormData({ ...formData, category: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="commission">Comissão</SelectItem>
+                          <SelectItem value="rent">Aluguel</SelectItem>
+                          <SelectItem value="maintenance">Manutenção</SelectItem>
+                          <SelectItem value="tax">Imposto</SelectItem>
+                          <SelectItem value="other">Outro</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                      <Label htmlFor="description">Descrição *</Label>
+                      <Input
+                        id="description"
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="gross_amount_cents">Valor Bruto (R$) *</Label>
+                      <Input
+                        id="gross_amount_cents"
+                        type="number"
+                        step="0.01"
+                        value={formData.gross_amount_cents}
+                        onChange={(e) => setFormData({ ...formData, gross_amount_cents: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="tax_amount">Impostos Estimados (R$)</Label>
+                      <Input
+                        id="tax_amount"
+                        type="number"
+                        step="0.01"
+                        value={(calculatedValues.tax_amount_cents / 100).toFixed(2)}
+                        disabled
+                        className="bg-muted"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="net_amount">Valor Líquido (R$)</Label>
+                      <Input
+                        id="net_amount"
+                        type="number"
+                        step="0.01"
+                        value={(calculatedValues.net_amount_cents / 100).toFixed(2)}
+                        disabled
+                        className="bg-muted font-semibold text-green-600"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="due_date">Data de Vencimento *</Label>
+                      <Input
+                        id="due_date"
+                        type="date"
+                        value={formData.due_date}
+                        onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                      <Label htmlFor="contract_id">Contrato Vinculado (Opcional)</Label>
+                      <Select
+                        value={formData.contract_id}
+                        onValueChange={(value) => setFormData({ ...formData, contract_id: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione um contrato" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {contracts.map((contract) => (
+                            <SelectItem key={contract.id} value={contract.id}>
+                              {contract.contract_number} - {contract.client?.full_name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="broker_id">Corretor Vinculado</Label>
+                      <Select
+                        value={formData.broker_id}
+                        onValueChange={(value) => setFormData({ ...formData, broker_id: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione um corretor" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {brokers.map((broker) => (
+                            <SelectItem key={broker.user_id} value={broker.user_id}>
+                              {broker.full_name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="client_id">Cliente Vinculado</Label>
+                      <Select
+                        value={formData.client_id}
+                        onValueChange={(value) => setFormData({ ...formData, client_id: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione um cliente" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {clients.map((client) => (
+                            <SelectItem key={client.id} value={client.id}>
+                              {client.full_name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="category">Categoria *</Label>
-                    <Select
-                      value={formData.category}
-                      onValueChange={(value) => setFormData({ ...formData, category: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="commission">Comissão</SelectItem>
-                        <SelectItem value="rent">Aluguel</SelectItem>
-                        <SelectItem value="maintenance">Manutenção</SelectItem>
-                        <SelectItem value="tax">Imposto</SelectItem>
-                        <SelectItem value="other">Outro</SelectItem>
-                      </SelectContent>
-                    </Select>
+                  <div className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                      Cancelar
+                    </Button>
+                    <Button type="submit">Criar Transação</Button>
                   </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="description">Descrição *</Label>
-                    <Input
-                      id="description"
-                      value={formData.description}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="gross_amount_cents">Valor Bruto (R$) *</Label>
-                    <Input
-                      id="gross_amount_cents"
-                      type="number"
-                      step="0.01"
-                      value={formData.gross_amount_cents}
-                      onChange={(e) => setFormData({ ...formData, gross_amount_cents: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="tax_amount">Impostos Estimados (R$)</Label>
-                    <Input
-                      id="tax_amount"
-                      type="number"
-                      step="0.01"
-                      value={(calculatedValues.tax_amount_cents / 100).toFixed(2)}
-                      disabled
-                      className="bg-muted"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="net_amount">Valor Líquido (R$)</Label>
-                    <Input
-                      id="net_amount"
-                      type="number"
-                      step="0.01"
-                      value={(calculatedValues.net_amount_cents / 100).toFixed(2)}
-                      disabled
-                      className="bg-muted font-semibold text-green-600"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="due_date">Data de Vencimento *</Label>
-                    <Input
-                      id="due_date"
-                      type="date"
-                      value={formData.due_date}
-                      onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="contract_id">Contrato Vinculado (Opcional)</Label>
-                    <Select
-                      value={formData.contract_id}
-                      onValueChange={(value) => setFormData({ ...formData, contract_id: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione um contrato" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {contracts.map((contract) => (
-                          <SelectItem key={contract.id} value={contract.id}>
-                            {contract.contract_number} - {contract.client?.full_name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="broker_id">Corretor Vinculado</Label>
-                    <Select
-                      value={formData.broker_id}
-                      onValueChange={(value) => setFormData({ ...formData, broker_id: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione um corretor" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {brokers.map((broker) => (
-                          <SelectItem key={broker.user_id} value={broker.user_id}>
-                            {broker.full_name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="client_id">Cliente Vinculado</Label>
-                    <Select
-                      value={formData.client_id}
-                      onValueChange={(value) => setFormData({ ...formData, client_id: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione um cliente" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {clients.map((client) => (
-                          <SelectItem key={client.id} value={client.id}>
-                            {client.full_name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                    Cancelar
-                  </Button>
-                  <Button type="submit">Criar Transação</Button>
-                </div>
-              </form>
-            </DialogContent>
-          </Dialog>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </PermissionGuard>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
