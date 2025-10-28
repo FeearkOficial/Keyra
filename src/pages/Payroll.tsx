@@ -104,10 +104,10 @@ export default function Payroll() {
                   </div>
                 </PopoverContent>
               </Popover>
-              <Button>
-                <Download className="mr-2 h-4 w-4" />
-                Exportar
-              </Button>
+            <Button onClick={handleExportPDF}>
+              <Download className="mr-2 h-4 w-4" />
+              Exportar
+            </Button>
             </div>
           </div>
 
