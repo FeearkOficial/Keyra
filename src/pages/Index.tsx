@@ -73,7 +73,7 @@ export default function Index() {
           features: [
             `Até ${plan.max_users} usuários`,
             plan.max_properties === -1 || plan.max_properties >= 999999
-              ? "Imóveis ilimitados" 
+              ? "Imóveis ilimitados"
               : `Até ${plan.max_properties} imóveis ativos`,
             "Gestão de clientes",
             "Gestão de contratos",
@@ -122,9 +122,9 @@ export default function Index() {
             <a href="#plans" className="text-sm font-medium hover:text-primary transition-smooth">
               Planos
             </a>
-            <a href="#about" className="text-sm font-medium hover:text-primary transition-smooth">
+            {/* <a href="#about" className="text-sm font-medium hover:text-primary transition-smooth">
               Sobre
-            </a>
+            </a> */}
           </nav>
           <div className="flex items-center gap-4">
             <Button variant="ghost" asChild>
@@ -209,77 +209,77 @@ export default function Index() {
               </div>
             ) : (
               plans.map((plan, index) => (
-              <Card
-                key={index}
-                className={`relative group overflow-hidden transition-all duration-300 ${
-                  plan.highlighted
-                    ? "border-primary border-2 shadow-primary"
-                    : "hover:border-primary/40 hover:shadow-md"
-                }`}
-              >
-                {/* *** CORREÇÃO APLICADA AQUI ***
+                <Card
+                  key={index}
+                  className={`relative group overflow-hidden transition-all duration-300 ${
+                    plan.highlighted
+                      ? "border-primary border-2 shadow-primary"
+                      : "hover:border-primary/40 hover:shadow-md"
+                  }`}
+                >
+                  {/* *** CORREÇÃO APLICADA AQUI ***
                   Alterado de "-top-2" para "-top-1" para descer a tag.
                 */}
-                {plan.highlighted && (
-                  <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-max">
-                    <span className="gradient-primary px-4 py-1 rounded-full text-sm text-white font-medium shadow-primary whitespace-nowrap">
-                      Mais Popular
-                    </span>
-                  </div>
-                )}
+                  {plan.highlighted && (
+                    <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-max">
+                      <span className="gradient-primary px-4 py-1 rounded-full text-sm text-white font-medium shadow-primary whitespace-nowrap">
+                        Mais Popular
+                      </span>
+                    </div>
+                  )}
 
-                <CardHeader className="text-center pb-6">
-                  <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                  <div className="mt-3">
-                    <span className="text-4xl font-bold">{plan.price}</span>
-                    <span className="text-muted-foreground">/mês</span>
-                  </div>
-                  <p className="text-sm text-muted-foreground mt-2">{plan.description}</p>
-                </CardHeader>
+                  <CardHeader className="text-center pb-6">
+                    <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                    <div className="mt-3">
+                      <span className="text-4xl font-bold">{plan.price}</span>
+                      <span className="text-muted-foreground">/mês</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-2">{plan.description}</p>
+                  </CardHeader>
 
-                <CardContent>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                    {plan.features.slice(0, 3).map((feature, i) => (
-                      <li key={i} className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-success" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* Detalhes extras com animação */}
-                  <div
-                    id={`details-${index}`}
-                    className="overflow-hidden max-h-0 transition-[max-height] duration-500 ease-in-out"
-                  >
-                    <ul className="space-y-2 mt-2 text-sm text-muted-foreground">
-                      {plan.features.slice(3).map((feature, i) => (
+                  <CardContent>
+                    <ul className="space-y-2 text-sm text-muted-foreground">
+                      {plan.features.slice(0, 3).map((feature, i) => (
                         <li key={i} className="flex items-center gap-2">
                           <CheckCircle2 className="h-4 w-4 text-success" />
                           <span>{feature}</span>
                         </li>
                       ))}
                     </ul>
-                  </div>
 
-                  {plan.features.length > 3 && (
-                    <button
-                      onClick={() => toggleDetails(index)}
-                      className="mt-3 text-sm text-primary hover:underline transition-smooth"
+                    {/* Detalhes extras com animação */}
+                    <div
+                      id={`details-${index}`}
+                      className="overflow-hidden max-h-0 transition-[max-height] duration-500 ease-in-out"
                     >
-                      Ver mais recursos
-                    </button>
-                  )}
+                      <ul className="space-y-2 mt-2 text-sm text-muted-foreground">
+                        {plan.features.slice(3).map((feature, i) => (
+                          <li key={i} className="flex items-center gap-2">
+                            <CheckCircle2 className="h-4 w-4 text-success" />
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
 
-                  <Button
-                    className={`w-full mt-6 ${plan.highlighted ? "gradient-primary shadow-primary" : ""}`}
-                    variant={plan.highlighted ? "default" : "outline"}
-                    asChild
-                  >
-                    <Link to="/plans">Começar Agora</Link>
-                  </Button>
-                </CardContent>
-              </Card>
+                    {plan.features.length > 3 && (
+                      <button
+                        onClick={() => toggleDetails(index)}
+                        className="mt-3 text-sm text-primary hover:underline transition-smooth"
+                      >
+                        Ver mais recursos
+                      </button>
+                    )}
+
+                    <Button
+                      className={`w-full mt-6 ${plan.highlighted ? "gradient-primary shadow-primary" : ""}`}
+                      variant={plan.highlighted ? "default" : "outline"}
+                      asChild
+                    >
+                      <Link to="/plans">Começar Agora</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
               ))
             )}
           </div>
