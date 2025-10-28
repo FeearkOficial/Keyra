@@ -184,6 +184,11 @@ export default function Payroll() {
                         <div>
                           <p className="text-muted-foreground">Comissões</p>
                           <p className="font-semibold">{formatCurrency(member.commission_total_cents || 0)}</p>
+                          {(!member.commission_total_cents || member.commission_total_cents === 0) && (
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Sem contratos concluídos no período
+                            </p>
+                          )}
                         </div>
                         <div>
                           <p className="text-muted-foreground">Benefícios</p>

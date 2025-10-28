@@ -268,6 +268,8 @@ export function ContractDialog({
         ? Math.round((data.value_cents * data.commission_percentage) / 100)
         : null,
       documents: documentUrl ? { pdf: documentUrl } : contract?.documents || null,
+      // Preencher signed_at automaticamente quando contrato for concluído
+      signed_at: data.status === 'completed' ? new Date().toISOString() : null,
     };
 
     console.log("✅ Dados do contrato corrigidos:", submitData);

@@ -250,112 +250,57 @@ export default function Settings() {
             <Card>
               <CardHeader>
                 <CardTitle>Informações da Empresa</CardTitle>
-                <CardDescription>Atualize os dados da sua empresa</CardDescription>
+                <CardDescription>
+                  Visualização dos dados cadastrais da empresa
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={companyForm.handleSubmit(onSubmitCompany)} className="space-y-4">
+                <div className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="name">Nome da Empresa *</Label>
-                      <Input
-                        id="name"
-                        {...companyForm.register("name")}
-                        placeholder="Digite o nome da empresa"
-                      />
-                      {companyForm.formState.errors.name && (
-                        <p className="text-sm text-destructive">{companyForm.formState.errors.name.message}</p>
-                      )}
+                    <div className="space-y-1">
+                      <Label className="text-sm font-medium text-muted-foreground">Nome da Empresa</Label>
+                      <p className="text-base font-medium">{company?.name || "—"}</p>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="cnpj">CNPJ</Label>
-                      <Input
-                        id="cnpj"
-                        {...companyForm.register("cnpj")}
-                        placeholder="00.000.000/0000-00"
-                      />
+                    <div className="space-y-1">
+                      <Label className="text-sm font-medium text-muted-foreground">CNPJ</Label>
+                      <p className="text-base font-medium">{company?.cnpj || "—"}</p>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="email">E-mail Corporativo</Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        {...companyForm.register("email")}
-                        placeholder="contato@empresa.com"
-                      />
-                      {companyForm.formState.errors.email && (
-                        <p className="text-sm text-destructive">{companyForm.formState.errors.email.message}</p>
-                      )}
+                    <div className="space-y-1">
+                      <Label className="text-sm font-medium text-muted-foreground">Email</Label>
+                      <p className="text-base font-medium">{company?.email || "—"}</p>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Telefone</Label>
-                      <Input
-                        id="phone"
-                        {...companyForm.register("phone")}
-                        placeholder="(11) 99999-9999"
-                      />
+                    <div className="space-y-1">
+                      <Label className="text-sm font-medium text-muted-foreground">Telefone</Label>
+                      <p className="text-base font-medium">{company?.phone || "—"}</p>
                     </div>
-                    <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="address">Endereço</Label>
-                      <Input
-                        id="address"
-                        {...companyForm.register("address")}
-                        placeholder="Rua, número, complemento"
-                      />
+                    <div className="space-y-1 col-span-2">
+                      <Label className="text-sm font-medium text-muted-foreground">Endereço</Label>
+                      <p className="text-base font-medium">{company?.address || "—"}</p>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="city">Cidade</Label>
-                      <Input
-                        id="city"
-                        {...companyForm.register("city")}
-                        placeholder="São Paulo"
-                      />
+                    <div className="space-y-1">
+                      <Label className="text-sm font-medium text-muted-foreground">Cidade</Label>
+                      <p className="text-base font-medium">{company?.city || "—"}</p>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="state">Estado</Label>
-                      <Input
-                        id="state"
-                        {...companyForm.register("state")}
-                        placeholder="SP"
-                        maxLength={2}
-                      />
+                    <div className="space-y-1">
+                      <Label className="text-sm font-medium text-muted-foreground">Estado</Label>
+                      <p className="text-base font-medium">{company?.state || "—"}</p>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="zip_code">CEP</Label>
-                      <Input
-                        id="zip_code"
-                        {...companyForm.register("zip_code")}
-                        placeholder="00000-000"
-                      />
+                    <div className="space-y-1">
+                      <Label className="text-sm font-medium text-muted-foreground">CEP</Label>
+                      <p className="text-base font-medium">{company?.zip_code || "—"}</p>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="tax_rate_percentage" className="flex items-center gap-2">
-                        Alíquota Média de Impostos (%)
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <HelpCircle className="h-4 w-4 text-muted-foreground cursor-help" />
-                            </TooltipTrigger>
-                            <TooltipContent className="max-w-xs">
-                              <p>Consulte seu contador. Informe a alíquota total de impostos que sua empresa paga sobre o faturamento (ex: 11.33).</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                      </Label>
-                      <Input
-                        id="tax_rate_percentage"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        max="100"
-                        placeholder="Ex: 11.33"
-                        {...companyForm.register("tax_rate_percentage", { valueAsNumber: true })}
-                      />
+                    <div className="space-y-1">
+                      <Label className="text-sm font-medium text-muted-foreground">Taxa de Imposto (%)</Label>
+                      <p className="text-base font-medium">{company?.tax_rate_percentage || 0}%</p>
                     </div>
                   </div>
-                  <Button type="submit" disabled={updateCompany.isPending}>
-                    {updateCompany.isPending ? "Salvando..." : "Salvar Alterações"}
-                  </Button>
-                </form>
+                  
+                  <div className="p-4 bg-muted rounded-lg">
+                    <p className="text-sm text-muted-foreground">
+                      💡 Para alterar dados da empresa, entre em contato com o administrador.
+                    </p>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -467,7 +412,7 @@ export default function Settings() {
             <Card>
               <CardHeader>
                 <CardTitle>Plano Atual</CardTitle>
-                <CardDescription>Informações sobre sua assinatura</CardDescription>
+                <CardDescription>Visualização da assinatura da empresa</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {subscription ? (
@@ -489,21 +434,17 @@ export default function Settings() {
                         </p>
                       </div>
                     </div>
-                    <Button 
-                      variant="outline" 
-                      className="w-full"
-                      onClick={() => navigate("/plans")}
-                    >
-                      Ver Outros Planos
-                    </Button>
+
+                    <div className="p-4 bg-muted rounded-lg">
+                      <p className="text-sm text-muted-foreground">
+                        💡 Para alterar o plano, entre em contato com o administrador.
+                      </p>
+                    </div>
                   </>
                 ) : (
                   <>
                     <div className="text-center p-8 border rounded-lg">
                       <p className="text-muted-foreground mb-4">Você ainda não tem um plano ativo</p>
-                      <Button onClick={() => navigate("/plans")}>
-                        Escolher um Plano
-                      </Button>
                     </div>
                   </>
                 )}

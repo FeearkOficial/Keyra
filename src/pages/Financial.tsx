@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Switch } from "@/components/ui/switch";
 import { Plus, TrendingUp, TrendingDown, DollarSign, Calendar, Trash2 } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useFinancial } from "@/hooks/useFinancial";
@@ -58,10 +59,11 @@ export default function Financial() {
     tax_amount_cents: 0,
     net_amount_cents: 0,
   });
+  const [manualTaxEntry, setManualTaxEntry] = useState(false);
 
   // Calcular impostos e valor líquido automaticamente
   useEffect(() => {
-    if (formData.gross_amount_cents && company?.tax_rate_percentage) {
+    if (!manualTaxEntry && formData.gross_amount_cents && company?.tax_rate_percentage) {
       const gross = parseInt(formData.gross_amount_cents) * 100;
       const taxRate = company.tax_rate_percentage;
       const taxAmount = Math.round((gross * taxRate) / 100);
@@ -71,14 +73,14 @@ export default function Financial() {
         tax_amount_cents: taxAmount,
         net_amount_cents: netAmount,
       });
-    } else {
+    } else if (!manualTaxEntry) {
       const gross = parseInt(formData.gross_amount_cents || "0") * 100;
       setCalculatedValues({
         tax_amount_cents: 0,
         net_amount_cents: gross,
       });
     }
-  }, [formData.gross_amount_cents, company?.tax_rate_percentage]);
+  }, [formData.gross_amount_cents, company?.tax_rate_percentage, manualTaxEntry]);
 
   const filteredTransactions = transactions.filter((t) => {
     return typeFilter === "all" || t.transaction_type === typeFilter;
@@ -236,15 +238,68 @@ export default function Financial() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="tax_amount">Impostos Estimados (R$)</Label>
-                      <Input
-                        id="tax_amount"
-                        type="number"
-                        step="0.01"
-                        value={(calculatedValues.tax_amount_cents / 100).toFixed(2)}
-                        disabled
-                        className="bg-muted"
-                      />
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="tax_amount">Impostos (R$)</Label>
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="manual-tax" className="text-xs text-muted-foreground cursor-pointer">
+                            {manualTaxEntry ? "Manual" : "Automático"}
+                          </Label>
+                          <Switch
+                            id="manual-tax"
+                            checked={manualTaxEntry}
+                            onCheckedChange={(checked) => {
+                              setManualTaxEntry(checked);
+                              if (!checked) {
+                                // Recalcular automaticamente
+                                if (formData.gross_amount_cents && company?.tax_rate_percentage) {
+                                  const gross = parseInt(formData.gross_amount_cents) * 100;
+                                  const taxRate = company.tax_rate_percentage;
+                                  const taxAmount = Math.round((gross * taxRate) / 100);
+                                  const netAmount = gross - taxAmount;
+                                  setCalculatedValues({
+                                    tax_amount_cents: taxAmount,
+                                    net_amount_cents: netAmount,
+                                  });
+                                }
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                      {manualTaxEntry ? (
+                        <Input
+                          id="tax_amount"
+                          type="number"
+                          step="0.01"
+                          placeholder="Digite o valor do imposto"
+                          value={(calculatedValues.tax_amount_cents / 100).toFixed(2)}
+                          onChange={(e) => {
+                            const taxAmountReais = parseFloat(e.target.value) || 0;
+                            const taxAmountCents = Math.round(taxAmountReais * 100);
+                            const grossCents = parseInt(formData.gross_amount_cents || "0") * 100;
+                            const netAmountCents = grossCents - taxAmountCents;
+                            setCalculatedValues({
+                              tax_amount_cents: taxAmountCents,
+                              net_amount_cents: netAmountCents,
+                            });
+                          }}
+                        />
+                      ) : (
+                        <Input
+                          id="tax_amount"
+                          type="number"
+                          step="0.01"
+                          value={(calculatedValues.tax_amount_cents / 100).toFixed(2)}
+                          disabled
+                          className="bg-muted"
+                        />
+                      )}
+                      <p className="text-xs text-muted-foreground">
+                        {manualTaxEntry 
+                          ? "Digite o valor do imposto em R$" 
+                          : `Calculado automaticamente (${company?.tax_rate_percentage || 0}%)`
+                        }
+                      </p>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="net_amount">Valor Líquido (R$)</Label>
