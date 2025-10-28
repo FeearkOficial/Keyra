@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, Building2 } from "lucide-react";
+import { CheckCircle2, Building2 } from "lucide-react";
 import { toast } from "sonner";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useCompany } from "@/hooks/useCompany";
@@ -188,6 +188,75 @@ export default function Plans() {
     }).format(cents / 100);
   };
 
+  const toggleDetails = (index: number) => {
+    const el = document.getElementById(`plan-details-${index}`);
+    if (el) {
+      if (el.classList.contains("max-h-0")) {
+        el.classList.remove("max-h-0");
+        el.classList.add("max-h-96");
+      } else {
+        el.classList.add("max-h-0");
+        el.classList.remove("max-h-96");
+      }
+    }
+  };
+
+  const getPlanFeatures = (plan: Plan) => {
+    const baseFeatures = [
+      `Até ${plan.max_users} usuários`,
+      plan.max_properties === -1 || plan.max_properties >= 999999
+        ? "Imóveis ilimitados"
+        : `Até ${plan.max_properties} imóveis ativos`,
+    ];
+
+    // Add features from plan_features or fallback to static features
+    if (plan.plan_features && plan.plan_features.length > 0) {
+      const enabledFeatures = plan.plan_features
+        .filter((pf) => pf.enabled)
+        .map((pf) => FEATURE_LABELS[pf.feature] || pf.feature);
+      return [...baseFeatures, ...enabledFeatures];
+    }
+
+    // Fallback features based on plan name
+    const staticFeatures: Record<string, string[]> = {
+      Starter: [
+        "Gestão de imóveis",
+        "Gestão de clientes",
+        "Gestão de contratos",
+        "Relatórios básicos",
+        "Gestão de equipe",
+      ],
+      Pro: [
+        "Gestão de imóveis",
+        "Gestão de clientes",
+        "Gestão de contratos",
+        "Financeiro completo",
+        "Relatórios básicos",
+        "Relatórios avançados",
+        "Download de relatórios",
+        "Portal do cliente",
+        "Gestão de equipe",
+      ],
+      Premium: [
+        "Gestão de imóveis",
+        "Gestão de clientes",
+        "Gestão de contratos",
+        "Financeiro completo",
+        "Relatórios básicos",
+        "Relatórios avançados",
+        "Download de relatórios",
+        "Portal do cliente",
+        "BI avançado",
+        "Gestão de equipe",
+        "Acesso à API",
+        "White Label",
+        "Suporte Prioritário",
+      ],
+    };
+
+    return [...baseFeatures, ...(staticFeatures[plan.name] || [])];
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -207,91 +276,107 @@ export default function Plans() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8 mb-8">
-          {plans.map((plan) => {
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 max-w-6xl mx-auto">
+          {plans.map((plan, index) => {
             const currentPlanPrice = subscription?.plans?.price_cents || 0;
             const canUpgrade = plan.price_cents > currentPlanPrice;
             const isCurrentPlan = subscription?.plan_id === plan.id;
+            const allFeatures = getPlanFeatures(plan);
+            const isHighlighted = plan.name === "Pro";
             
             return (
-              <Card key={plan.id} className={plan.name === "Pro" ? "border-primary shadow-lg" : ""}>
-                <CardHeader>
-                  {plan.name === "Pro" && (
-                    <Badge className="w-fit mb-2">Mais Popular</Badge>
-                  )}
+              <Card
+                key={plan.id}
+                className={`relative group overflow-hidden transition-all duration-300 ${
+                  isHighlighted
+                    ? "border-primary border-2 shadow-primary"
+                    : "hover:border-primary/40 hover:shadow-md"
+                }`}
+              >
+                {isHighlighted && (
+                  <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-max">
+                    <span className="gradient-primary px-4 py-1 rounded-full text-sm text-white font-medium shadow-primary whitespace-nowrap">
+                      Mais Popular
+                    </span>
+                  </div>
+                )}
+
+                {isCurrentPlan && (
+                  <div className="absolute top-4 right-4">
+                    <Badge variant="outline" className="bg-background">
+                      Plano Atual
+                    </Badge>
+                  </div>
+                )}
+
+                <CardHeader className="text-center pb-6">
                   <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                  <CardDescription>
-                    <span className="text-3xl font-bold text-foreground">
+                  <div className="mt-3">
+                    <span className="text-4xl font-bold">
                       {formatPrice(plan.price_cents)}
                     </span>
-                    /{plan.interval === "month" ? "mês" : "ano"}
-                  </CardDescription>
-                </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary" />
-                    <span>Até {plan.max_users} usuários</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary" />
-                    <span>
-                      {plan.max_properties === 999999
-                        ? "Imóveis ilimitados"
-                        : `Até ${plan.max_properties} imóveis`}
+                    <span className="text-muted-foreground">
+                      /{plan.interval === "month" ? "mês" : "ano"}
                     </span>
                   </div>
-                  {plan.plan_features && plan.plan_features.length > 0 ? (
-                    <>
-                      {plan.plan_features
-                        .filter((pf: any) => pf.enabled)
-                        .map((pf: any, idx: number) => (
-                          <div key={idx} className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-primary" />
-                            <span>{FEATURE_LABELS[pf.feature] || pf.feature}</span>
-                          </div>
-                        ))}
-                    </>
-                  ) : (
-                    <>
-                      {plan.features?.modules && Array.isArray(plan.features.modules) && (
-                        <>
-                          {plan.features.modules.map((module: string, idx: number) => (
-                            <div key={idx} className="flex items-center gap-2">
-                              <Check className="h-4 w-4 text-primary" />
-                              <span>{module}</span>
-                            </div>
-                          ))}
-                        </>
-                      )}
-                    </>
+                  <p className="text-sm text-muted-foreground mt-2">
+                    {plan.name === "Starter" && "Ideal para imobiliárias em crescimento"}
+                    {plan.name === "Pro" && "Para equipes profissionais"}
+                    {plan.name === "Premium" && "Solução completa e escalável"}
+                  </p>
+                </CardHeader>
+
+                <CardContent>
+                  <ul className="space-y-2 text-sm text-muted-foreground">
+                    {allFeatures.slice(0, 4).map((feature, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <CheckCircle2 className="h-4 w-4 text-success flex-shrink-0" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Detalhes extras com animação */}
+                  <div
+                    id={`plan-details-${index}`}
+                    className="overflow-hidden max-h-0 transition-[max-height] duration-500 ease-in-out"
+                  >
+                    <ul className="space-y-2 mt-2 text-sm text-muted-foreground">
+                      {allFeatures.slice(4).map((feature, i) => (
+                        <li key={i} className="flex items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-success flex-shrink-0" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {allFeatures.length > 4 && (
+                    <button
+                      onClick={() => toggleDetails(index)}
+                      className="mt-3 text-sm text-primary hover:underline transition-smooth"
+                    >
+                      Ver mais recursos
+                    </button>
                   )}
-                  {plan.priority_support && (
-                    <div className="flex items-center gap-2">
-                      <Check className="h-4 w-4 text-primary" />
-                      <span>Suporte Prioritário</span>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-              <CardFooter>
-                <Button
-                  className="w-full"
-                  onClick={() => handleSelectPlan(plan.id, plan.interval)}
-                  disabled={isCurrentPlan || !plan.stripe_price_id}
-                  variant={isCurrentPlan ? "outline" : "default"}
-                >
-                  {isCurrentPlan
-                    ? "Plano Atual"
-                    : !plan.stripe_price_id
-                    ? "Em breve"
-                    : canUpgrade || currentPlanPrice === 0
-                    ? `Fazer Upgrade para ${plan.name}`
-                    : `Fazer Downgrade para ${plan.name}`}
-                </Button>
-              </CardFooter>
-            </Card>
-          );
+
+                  <Button
+                    className={`w-full mt-6 ${isHighlighted ? "gradient-primary shadow-primary" : ""}`}
+                    variant={isHighlighted && !isCurrentPlan ? "default" : "outline"}
+                    onClick={() => handleSelectPlan(plan.id, plan.interval)}
+                    disabled={isCurrentPlan || !plan.stripe_price_id}
+                  >
+                    {isCurrentPlan
+                      ? "Plano Atual"
+                      : !plan.stripe_price_id
+                      ? "Em breve"
+                      : canUpgrade || currentPlanPrice === 0
+                      ? `Fazer Upgrade para ${plan.name}`
+                      : `Fazer Downgrade para ${plan.name}`}
+                  </Button>
+                </CardContent>
+              </Card>
+            );
           })}
         </div>
 
