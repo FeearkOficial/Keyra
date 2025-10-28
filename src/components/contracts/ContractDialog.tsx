@@ -37,12 +37,12 @@ const contractFormSchema = z.object({
   client_id: z.string().min(1, "Cliente é obrigatório"),
   broker_id: z.string().min(1, "Corretor responsável é obrigatório"),
   start_date: z.string().min(1, "Data de início é obrigatória"),
-  end_date: z.string().optional(),
+  end_date: z.string().optional().nullable().transform(val => val || null),
   value_cents: z.number().min(1, "Valor deve ser maior que zero"),
-  commission_percentage: z.number().min(0).max(100).optional(),
-  payment_method: z.string().optional(),
+  commission_percentage: z.number().min(0).max(100).optional().nullable(),
+  payment_method: z.string().optional().nullable().transform(val => val || null),
   status: z.enum(["draft", "active", "completed", "cancelled"]),
-  terms: z.string().optional(),
+  terms: z.string().optional().nullable().transform(val => val || null),
 });
 
 type ContractFormValues = z.infer<typeof contractFormSchema>;
@@ -126,11 +126,17 @@ export function ContractDialog({
 
     const submitData = {
       ...data,
+      // Converter string vazia para null
+      end_date: data.end_date && data.end_date.trim() !== "" ? data.end_date : null,
+      payment_method: data.payment_method && data.payment_method.trim() !== "" ? data.payment_method : null,
+      terms: data.terms && data.terms.trim() !== "" ? data.terms : null,
+      commission_percentage: data.commission_percentage || null,
       commission_amount_cents: data.commission_percentage
         ? Math.round((data.value_cents * data.commission_percentage) / 100)
         : null,
     };
 
+    console.log("✅ Dados do contrato corrigidos:", submitData);
     onSubmit(submitData);
     onOpenChange(false);
   };
@@ -298,8 +304,11 @@ export function ContractDialog({
                   <FormItem>
                     <FormLabel>Data de Término (opcional)</FormLabel>
                     <FormControl>
-                      <Input type="date" {...field} />
+                      <Input type="date" {...field} value={field.value || ""} />
                     </FormControl>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Deixe vazio para contratos sem prazo definido
+                    </p>
                     <FormMessage />
                   </FormItem>
                 )}

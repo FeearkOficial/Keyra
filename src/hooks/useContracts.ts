@@ -28,9 +28,19 @@ export function useContracts() {
 
   const createMutation = useMutation({
     mutationFn: async (contract: TablesInsert<"contracts">) => {
+      // Sanitizar valores vazios antes de enviar
+      const sanitizedContract = {
+        ...contract,
+        end_date: contract.end_date || null,
+        payment_method: contract.payment_method || null,
+        terms: contract.terms || null,
+        commission_percentage: contract.commission_percentage || null,
+        commission_amount_cents: contract.commission_amount_cents || null,
+      };
+
       const { data, error } = await supabase
         .from("contracts")
-        .insert(contract)
+        .insert(sanitizedContract)
         .select()
         .single();
 
