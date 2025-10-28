@@ -51,11 +51,19 @@ export default function Contracts() {
       } else {
         await createContract(contractData);
       }
-      // Fechar o diálogo apenas em caso de sucesso
+      // Fechar o diálogo e limpar o estado de edição
       setDialogOpen(false);
+      setEditingContract(null);
     } catch (error) {
       // Erro já foi tratado pelo hook useContracts
       console.error("Erro ao salvar contrato:", error);
+    }
+  };
+
+  const handleDialogOpenChange = (open: boolean) => {
+    setDialogOpen(open);
+    if (!open) {
+      setEditingContract(null);
     }
   };
 
@@ -201,7 +209,7 @@ export default function Contracts() {
 
         <ContractDialog
           open={dialogOpen}
-          onOpenChange={setDialogOpen}
+          onOpenChange={handleDialogOpenChange}
           contract={editingContract}
           properties={properties || []}
           clients={clients || []}
