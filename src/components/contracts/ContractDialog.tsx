@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useBrokers } from "@/hooks/useBrokers";
+import { toast } from "@/hooks/use-toast";
 
 // Função para gerar número único de contrato
 const generateContractNumber = () => {
@@ -45,7 +46,9 @@ const contractFormSchema = z.object({
   broker_id: z.string().min(1, "Corretor responsável é obrigatório"),
   start_date: z.string().min(1, "Data de início é obrigatória"),
   end_date: z.string().optional().nullable().transform(val => val || null),
-  value_cents: z.number().min(1, "Valor deve ser maior que zero"),
+  value_cents: z.number().refine((val) => val > 0, {
+    message: "Valor deve ser maior que zero",
+  }),
   commission_percentage: z.number().min(0).max(100).optional().nullable(),
   payment_method: z.string().optional().nullable().transform(val => val || null),
   status: z.enum(["draft", "active", "completed", "cancelled"]),
@@ -72,6 +75,7 @@ export function ContractDialog({
   onSubmit,
 }: ContractDialogProps) {
   const { data: brokers = [] } = useBrokers();
+  const [autoFilledValue, setAutoFilledValue] = useState(false);
   
   const form = useForm<ContractFormValues>({
     resolver: zodResolver(contractFormSchema),
@@ -83,7 +87,7 @@ export function ContractDialog({
       broker_id: "",
       start_date: "",
       end_date: "",
-      value_cents: 0,
+      value_cents: undefined as any,
       commission_percentage: undefined,
       payment_method: "",
       status: "draft",
@@ -116,7 +120,7 @@ export function ContractDialog({
         broker_id: "",
         start_date: "",
         end_date: "",
-        value_cents: 0,
+        value_cents: undefined as any,
         commission_percentage: undefined,
         payment_method: "",
         status: "draft",
@@ -125,12 +129,36 @@ export function ContractDialog({
     }
   }, [contract, form]);
 
-  const handleSubmit = (data: ContractFormValues) => {
-    // Validação extra para value_cents
-    if (!data.value_cents || data.value_cents === 0) {
-      return; // O form já mostrará o erro do Zod
+  // Observar mudanças em property_id e contract_type para preencher valor automaticamente
+  const watchPropertyId = form.watch("property_id");
+  const watchContractType = form.watch("contract_type");
+  
+  useEffect(() => {
+    if (watchPropertyId && !contract) {
+      const selectedProperty = properties.find(p => p.id === watchPropertyId);
+      if (selectedProperty) {
+        const value = watchContractType === "rental" 
+          ? selectedProperty.rental_price_cents 
+          : selectedProperty.price_cents;
+        
+        if (!value || value === 0) {
+          toast({
+            title: "Atenção",
+            description: `Este imóvel não possui ${watchContractType === "rental" ? "valor de locação" : "preço de venda"} cadastrado. Preencha manualmente.`,
+            variant: "default",
+          });
+          form.setValue("value_cents", 0);
+          setAutoFilledValue(false);
+        } else {
+          form.setValue("value_cents", value);
+          setAutoFilledValue(true);
+          setTimeout(() => setAutoFilledValue(false), 3000);
+        }
+      }
     }
+  }, [watchPropertyId, watchContractType, properties, contract, form]);
 
+  const handleSubmit = (data: ContractFormValues) => {
     const submitData = {
       ...data,
       // Converter string vazia para null
@@ -338,14 +366,19 @@ export function ContractDialog({
                 name="value_cents"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-1">
+                    <FormLabel className="flex items-center gap-2">
                       Valor (R$)
                       <span className="text-destructive">*</span>
+                      {autoFilledValue && (
+                        <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded">
+                          ✓ Preenchido automaticamente
+                        </span>
+                      )}
                     </FormLabel>
                     <FormControl>
                       <Input
                         type="text"
-                        placeholder="Ex: 150000.00"
+                        placeholder={watchPropertyId ? "Valor preenchido automaticamente" : "Selecione um imóvel primeiro"}
                         {...field}
                         onChange={(e) => {
                           // Remove tudo exceto números e ponto decimal
@@ -356,11 +389,14 @@ export function ContractDialog({
                           field.onChange(Math.round(numValue * 100));
                         }}
                         value={field.value ? (field.value / 100).toString() : ""}
+                        disabled={!watchPropertyId && !contract}
                       />
                     </FormControl>
                     <FormMessage />
                     <p className="text-xs text-muted-foreground mt-1">
-                      Digite o valor em reais (ex: 150000.00 para R$ 150.000,00)
+                      {watchPropertyId 
+                        ? "Valor preenchido automaticamente do imóvel. Pode editar se necessário."
+                        : "Selecione um imóvel para preencher automaticamente"}
                     </p>
                   </FormItem>
                 )}
