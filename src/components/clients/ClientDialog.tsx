@@ -40,7 +40,6 @@ const clientFormSchema = z.object({
   state: z.string().optional(),
   notes: z.string().optional(),
   status: z.enum(["active", "inactive"]).optional(),
-  deal_value_cents: z.number().optional(),
 });
 
 type ClientFormValues = z.infer<typeof clientFormSchema>;
@@ -71,7 +70,6 @@ export function ClientDialog({
       state: "",
       notes: "",
       status: "active",
-      deal_value_cents: 0,
     },
   });
 
@@ -88,7 +86,6 @@ export function ClientDialog({
         state: client.state || "",
         notes: client.notes || "",
         status: client.status || "active",
-        deal_value_cents: client.deal_value_cents || 0,
       });
     } else {
       form.reset({
@@ -102,7 +99,6 @@ export function ClientDialog({
         state: "",
         notes: "",
         status: "active",
-        deal_value_cents: 0,
       });
     }
   }, [client, form]);
@@ -222,30 +218,6 @@ export function ClientDialog({
                 )}
               />
             </div>
-
-            <FormField
-              control={form.control}
-              name="deal_value_cents"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Valor da Negociação (R$)</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      placeholder="0,00"
-                      value={field.value ? (field.value / 100).toFixed(2) : ""}
-                      onChange={(e) => {
-                        const value = parseFloat(e.target.value) || 0;
-                        field.onChange(Math.round(value * 100));
-                      }}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
 
             <FormField
               control={form.control}

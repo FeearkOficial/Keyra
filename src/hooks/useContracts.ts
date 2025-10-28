@@ -56,16 +56,16 @@ export function useContracts() {
       
       let errorMessage = "Erro ao criar contrato";
       
-      if (error.message) {
-        errorMessage = error.message;
-      }
-      
-      if (error.code === '23502') {
+      if (error.code === '23505') {
+        errorMessage = "Número de contrato já existe. Por favor, tente novamente.";
+      } else if (error.code === '23502') {
         errorMessage = "Preencha todos os campos obrigatórios";
       } else if (error.code === '23503') {
-        errorMessage = "Imóvel, cliente ou corretor inválido";
+        errorMessage = "Imóvel, cliente ou corretor selecionado é inválido";
       } else if (error.code === '42501') {
         errorMessage = "Você não tem permissão para criar contratos";
+      } else if (error.message) {
+        errorMessage = error.message;
       }
       
       toast({ 
@@ -97,16 +97,16 @@ export function useContracts() {
       
       let errorMessage = "Erro ao atualizar contrato";
       
-      if (error.message) {
-        errorMessage = error.message;
-      }
-      
-      if (error.code === '23502') {
+      if (error.code === '23505') {
+        errorMessage = "Número de contrato já existe. Use outro número.";
+      } else if (error.code === '23502') {
         errorMessage = "Preencha todos os campos obrigatórios";
       } else if (error.code === '23503') {
-        errorMessage = "Imóvel, cliente ou corretor inválido";
+        errorMessage = "Imóvel, cliente ou corretor selecionado é inválido";
       } else if (error.code === '42501') {
         errorMessage = "Você não tem permissão para atualizar contratos";
+      } else if (error.message) {
+        errorMessage = error.message;
       }
       
       toast({ 

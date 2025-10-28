@@ -28,6 +28,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useBrokers } from "@/hooks/useBrokers";
 
+// Função para gerar número único de contrato
+const generateContractNumber = () => {
+  const timestamp = Date.now().toString().slice(-8);
+  const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+  return `CT${timestamp}${random}`;
+};
+
 const contractFormSchema = z.object({
   contract_number: z.string().min(1, "Número do contrato é obrigatório"),
   contract_type: z.enum(["sale", "rental"], {
@@ -102,7 +109,7 @@ export function ContractDialog({
       });
     } else {
       form.reset({
-        contract_number: "",
+        contract_number: generateContractNumber(), // Gera automaticamente
         contract_type: "sale",
         property_id: "",
         client_id: "",
@@ -163,8 +170,18 @@ export function ContractDialog({
                     <span className="text-destructive">*</span>
                   </FormLabel>
                   <FormControl>
-                    <Input placeholder="Ex: 2025-001" {...field} />
+                    <Input 
+                      placeholder="Ex: 2025-001" 
+                      {...field}
+                      readOnly={!contract}
+                      className={!contract ? "bg-muted" : ""}
+                    />
                   </FormControl>
+                  {!contract && (
+                    <p className="text-xs text-muted-foreground">
+                      Número gerado automaticamente
+                    </p>
+                  )}
                   <FormMessage />
                 </FormItem>
                 )}

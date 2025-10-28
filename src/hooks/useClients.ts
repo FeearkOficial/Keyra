@@ -37,8 +37,28 @@ export function useClients() {
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       toast({ title: "Cliente criado com sucesso" });
     },
-    onError: () => {
-      toast({ title: "Erro ao criar cliente", variant: "destructive" });
+    onError: (error: any) => {
+      console.error("Erro ao criar cliente:", error);
+      
+      let errorMessage = "Erro ao criar cliente";
+      
+      if (error.code === 'PGRST204' || error.message?.includes("does not exist")) {
+        errorMessage = "Erro de configuração: campo não encontrado no banco de dados. Entre em contato com o suporte.";
+      } else if (error.code === '23502') {
+        errorMessage = "Preencha todos os campos obrigatórios";
+      } else if (error.code === '23505') {
+        errorMessage = "Cliente com estes dados já existe";
+      } else if (error.code === '42501') {
+        errorMessage = "Você não tem permissão para criar clientes";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      toast({ 
+        title: "Erro ao criar cliente",
+        description: errorMessage,
+        variant: "destructive" 
+      });
     },
   });
 
@@ -58,8 +78,28 @@ export function useClients() {
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       toast({ title: "Cliente atualizado com sucesso" });
     },
-    onError: () => {
-      toast({ title: "Erro ao atualizar cliente", variant: "destructive" });
+    onError: (error: any) => {
+      console.error("Erro ao atualizar cliente:", error);
+      
+      let errorMessage = "Erro ao atualizar cliente";
+      
+      if (error.code === 'PGRST204' || error.message?.includes("does not exist")) {
+        errorMessage = "Erro de configuração: campo não encontrado no banco de dados. Entre em contato com o suporte.";
+      } else if (error.code === '23502') {
+        errorMessage = "Preencha todos os campos obrigatórios";
+      } else if (error.code === '23505') {
+        errorMessage = "Cliente com estes dados já existe";
+      } else if (error.code === '42501') {
+        errorMessage = "Você não tem permissão para atualizar clientes";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      toast({ 
+        title: "Erro ao atualizar cliente",
+        description: errorMessage,
+        variant: "destructive" 
+      });
     },
   });
 
