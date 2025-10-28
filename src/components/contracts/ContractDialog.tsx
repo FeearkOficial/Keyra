@@ -134,7 +134,7 @@ export function ContractDialog({
   const watchContractType = form.watch("contract_type");
   
   useEffect(() => {
-    if (watchPropertyId && !contract) {
+    if (watchPropertyId && watchContractType && !contract) {
       const selectedProperty = properties.find(p => p.id === watchPropertyId);
       if (selectedProperty) {
         const value = watchContractType === "rental" 
@@ -147,10 +147,15 @@ export function ContractDialog({
             description: `Este imóvel não possui ${watchContractType === "rental" ? "valor de locação" : "preço de venda"} cadastrado. Preencha manualmente.`,
             variant: "default",
           });
-          form.setValue("value_cents", 0);
+          form.setValue("value_cents", undefined as any);
+          form.setError("value_cents", { 
+            type: "manual",
+            message: "Informe o valor do contrato" 
+          });
           setAutoFilledValue(false);
         } else {
           form.setValue("value_cents", value);
+          form.clearErrors("value_cents");
           setAutoFilledValue(true);
           setTimeout(() => setAutoFilledValue(false), 3000);
         }
@@ -159,6 +164,15 @@ export function ContractDialog({
   }, [watchPropertyId, watchContractType, properties, contract, form]);
 
   const handleSubmit = (data: ContractFormValues) => {
+    // Validar se value_cents está preenchido
+    if (!data.value_cents || data.value_cents === 0) {
+      form.setError("value_cents", {
+        type: "manual",
+        message: "Valor do contrato é obrigatório"
+      });
+      return;
+    }
+
     const submitData = {
       ...data,
       // Converter string vazia para null
@@ -395,7 +409,7 @@ export function ContractDialog({
                     <FormMessage />
                     <p className="text-xs text-muted-foreground mt-1">
                       {watchPropertyId 
-                        ? "Valor preenchido automaticamente do imóvel. Pode editar se necessário."
+                        ? "Valor preenchido automaticamente. Você pode editá-lo se necessário."
                         : "Selecione um imóvel para preencher automaticamente"}
                     </p>
                   </FormItem>

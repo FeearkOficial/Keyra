@@ -59,7 +59,20 @@ export function useContracts() {
       if (error.code === '23505') {
         errorMessage = "Número de contrato já existe. Por favor, tente novamente.";
       } else if (error.code === '23502') {
-        errorMessage = "Preencha todos os campos obrigatórios";
+        // Extrair o campo que está faltando
+        const missingField = error.message?.match(/column "(\w+)"/)?.[1];
+        const fieldNames: Record<string, string> = {
+          company_id: "Empresa não identificada",
+          contract_number: "Número do contrato é obrigatório",
+          property_id: "Imóvel é obrigatório",
+          client_id: "Cliente é obrigatório",
+          contract_type: "Tipo de contrato é obrigatório",
+          start_date: "Data de início é obrigatória",
+          value_cents: "Valor do contrato é obrigatório",
+        };
+        errorMessage = missingField && fieldNames[missingField] 
+          ? fieldNames[missingField]
+          : "Preencha todos os campos obrigatórios";
       } else if (error.code === '23503') {
         errorMessage = "Imóvel, cliente ou corretor selecionado é inválido";
       } else if (error.code === '42501') {
@@ -100,7 +113,20 @@ export function useContracts() {
       if (error.code === '23505') {
         errorMessage = "Número de contrato já existe. Use outro número.";
       } else if (error.code === '23502') {
-        errorMessage = "Preencha todos os campos obrigatórios";
+        // Extrair o campo que está faltando
+        const missingField = error.message?.match(/column "(\w+)"/)?.[1];
+        const fieldNames: Record<string, string> = {
+          company_id: "Empresa não identificada",
+          contract_number: "Número do contrato é obrigatório",
+          property_id: "Imóvel é obrigatório",
+          client_id: "Cliente é obrigatório",
+          contract_type: "Tipo de contrato é obrigatório",
+          start_date: "Data de início é obrigatória",
+          value_cents: "Valor do contrato é obrigatório",
+        };
+        errorMessage = missingField && fieldNames[missingField] 
+          ? fieldNames[missingField]
+          : "Preencha todos os campos obrigatórios";
       } else if (error.code === '23503') {
         errorMessage = "Imóvel, cliente ou corretor selecionado é inválido";
       } else if (error.code === '42501') {
