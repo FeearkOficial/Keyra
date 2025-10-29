@@ -6,6 +6,7 @@ import { Building2, Users, FileText, BarChart3, Shield, CheckCircle2, ArrowRight
 import { supabase } from "@/integrations/supabase/client";
 import heroImage from "@/assets/hero-real-estate.jpg";
 import Footer from "@/components/Footer";
+import keyraLogo from "@/assets/keyra-logo.png";
 
 const features = [
   {
@@ -112,8 +113,8 @@ export default function Index() {
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <div className="flex items-center gap-2">
-            <Building2 className="h-8 w-8 text-primary" />
-            <span className="text-2xl font-bold">Rede Corretor</span>
+            <img src={keyraLogo} alt="Keyra" className="h-8 w-auto" />
+            <span className="text-2xl font-bold">Keyra</span>
           </div>
           <nav className="hidden md:flex items-center gap-6">
             <a href="#features" className="text-sm font-medium hover:text-primary transition-smooth">
@@ -293,7 +294,7 @@ export default function Index() {
             <CardContent className="p-12 md:p-16 text-center text-white">
               <h2 className="text-4xl md:text-5xl font-bold mb-4">Pronto para revolucionar sua imobiliária?</h2>
               <p className="text-xl mb-8 text-white/90 max-w-2xl mx-auto">
-                Junte-se a centenas de imobiliárias que já transformaram sua gestão com a Rede Corretor
+                Junte-se a centenas de imobiliárias que já transformaram sua gestão com a Keyra
               </p>
               <Button size="lg" className="bg-white text-primary hover:bg-white/90 shadow-xl" asChild>
                 <Link to="/auth?mode=register">

@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
-  Building2, 
   Target, 
   Heart, 
   Users as UsersIcon, 
@@ -17,10 +16,12 @@ import {
   ArrowRight,
   TrendingUp,
   Users,
-  FileCheck
+  FileCheck,
+  Building2
 } from "lucide-react";
 import heroImage from "@/assets/hero-real-estate.jpg";
 import Footer from "@/components/Footer";
+import keyraLogo from "@/assets/keyra-logo.png";
 
 export default function About() {
   return (
@@ -29,8 +30,8 @@ export default function About() {
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <div className="flex items-center gap-2">
-            <Building2 className="h-8 w-8 text-primary" />
-            <span className="text-2xl font-bold">Rede Corretor</span>
+            <img src={keyraLogo} alt="Keyra" className="h-8 w-auto" />
+            <span className="text-2xl font-bold">Keyra</span>
           </div>
           <nav className="hidden md:flex items-center gap-6">
             <Link to="/#features" className="text-sm font-medium hover:text-primary transition-smooth">
@@ -58,13 +59,13 @@ export default function About() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 gradient-hero opacity-90" />
         <div className="absolute inset-0">
-          <img src={heroImage} alt="Sobre Rede Corretor" className="w-full h-full object-cover opacity-20" />
+          <img src={heroImage} alt="Sobre Keyra" className="w-full h-full object-cover opacity-20" />
         </div>
         <div className="relative container mx-auto px-4 py-24 md:py-32">
           <div className="max-w-3xl mx-auto text-center text-white">
             <h1 className="text-5xl md:text-7xl font-bold mb-6">
-              Sobre o
-              <span className="block">Rede Corretor</span>
+              <span className="text-muted-foreground">Sobre o</span>
+              <span className="block">Keyra</span>
             </h1>
             <p className="text-xl md:text-2xl mb-8 text-white/90">
               Transformando a gestão imobiliária no Brasil através de tecnologia inteligente e inovação
@@ -79,7 +80,7 @@ export default function About() {
           <div className="max-w-4xl mx-auto text-center mb-16">
             <h2 className="text-4xl font-bold mb-6">Nossa História</h2>
             <p className="text-lg text-muted-foreground mb-4">
-              O Rede Corretor nasceu da necessidade real do mercado imobiliário por uma solução completa, 
+              A Keyra nasceu da necessidade real do mercado imobiliário por uma solução completa, 
               moderna e acessível para gestão de negócios. Desenvolvemos uma plataforma que une o melhor 
               da tecnologia com a compreensão profunda dos desafios enfrentados por imobiliárias de todos os tamanhos.
             </p>
@@ -198,7 +199,7 @@ export default function About() {
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-4xl font-bold mb-4">Nossos Diferenciais</h2>
             <p className="text-lg text-muted-foreground">
-              O que torna o Rede Corretor a escolha ideal para sua imobiliária
+              O que torna a Keyra a escolha ideal para sua imobiliária
             </p>
           </div>
 
@@ -416,7 +417,7 @@ export default function About() {
                 Pronto para transformar sua imobiliária?
               </h2>
               <p className="text-xl mb-8 text-white/90 max-w-2xl mx-auto">
-                Junte-se às empresas que já revolucionaram sua gestão com o Rede Corretor
+                Junte-se às empresas que já revolucionaram sua gestão com a Keyra
               </p>
               <Button size="lg" className="bg-white text-primary hover:bg-white/90 shadow-xl" asChild>
                 <Link to="/auth?mode=register">

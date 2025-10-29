@@ -12,6 +12,7 @@ import {
   X,
   LogOut
 } from "lucide-react";
+import keyraLogo from "@/assets/keyra-logo.png";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -88,9 +89,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         <div className="fixed inset-y-0 left-0 w-72 bg-sidebar">
           <div className="flex h-full flex-col">
             <div className="flex items-center justify-between p-6">
-              <h1 className="text-2xl font-bold text-sidebar-foreground">
-                Rede Corretor
-              </h1>
+              <div className="flex items-center gap-2">
+                <img src={keyraLogo} alt="Keyra" className="h-8 w-auto" />
+                <h1 className="text-2xl font-bold text-sidebar-foreground">Keyra</h1>
+              </div>
               <Button
                 variant="ghost"
                 size="icon"
@@ -149,9 +151,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-72 lg:flex-col">
         <div className="flex flex-col flex-1 bg-sidebar">
           <div className="flex items-center justify-center h-20 px-6 border-b border-sidebar-border">
-            <h1 className="text-2xl font-bold text-sidebar-foreground">
-              Rede Corretor
-            </h1>
+            <div className="flex items-center gap-2">
+              <img src={keyraLogo} alt="Keyra" className="h-8 w-auto" />
+              <h1 className="text-2xl font-bold text-sidebar-foreground">Keyra</h1>
+            </div>
           </div>
           <nav className="flex-1 space-y-1 px-4 py-6">
             {visibleNavigation.map((item) => {

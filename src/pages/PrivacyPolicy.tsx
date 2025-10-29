@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Building2, Shield } from "lucide-react";
+import { Shield } from "lucide-react";
+import keyraLogo from "@/assets/keyra-logo.png";
 
 export default function PrivacyPolicy() {
   return (
@@ -9,7 +10,7 @@ export default function PrivacyPolicy() {
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <Building2 className="h-12 w-12 text-primary" />
+            <img src={keyraLogo} alt="Keyra" className="h-12 w-auto" />
             <Shield className="h-12 w-12 text-primary" />
           </div>
           <h1 className="text-4xl font-bold mb-2">Política de Privacidade</h1>
@@ -21,7 +22,7 @@ export default function PrivacyPolicy() {
             <section>
               <h2 className="text-2xl font-semibold mb-3">1. Introdução e Compromisso com Privacidade</h2>
               <p className="text-muted-foreground">
-                O Rede Corretor está comprometido em proteger sua privacidade e garantir a segurança de seus dados pessoais. Esta política descreve como coletamos, usamos, armazenamos e protegemos suas informações, em conformidade com a Lei Geral de Proteção de Dados (LGPD).
+                A Keyra está comprometida em proteger sua privacidade e garantir a segurança de seus dados pessoais. Esta política descreve como coletamos, usamos, armazenamos e protegemos suas informações, em conformidade com a Lei Geral de Proteção de Dados (LGPD).
               </p>
             </section>
 
@@ -199,7 +200,7 @@ export default function PrivacyPolicy() {
                 Compromisso com a LGPD
               </h3>
               <p className="text-muted-foreground text-sm">
-                O Rede Corretor está em total conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018) e adota todas as medidas técnicas e organizacionais necessárias para garantir a proteção de seus dados pessoais.
+                A Keyra está em total conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018) e adota todas as medidas técnicas e organizacionais necessárias para garantir a proteção de seus dados pessoais.
               </p>
             </section>
           </CardContent>

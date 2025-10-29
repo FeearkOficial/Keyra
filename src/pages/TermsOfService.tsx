@@ -1,14 +1,14 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Building2 } from "lucide-react";
+import keyraLogo from "@/assets/keyra-logo.png";
 
 export default function TermsOfService() {
   return (
     <div className="min-h-screen bg-secondary py-12 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
-          <Building2 className="h-12 w-12 text-primary mx-auto mb-4" />
+          <img src={keyraLogo} alt="Keyra" className="h-12 w-auto mx-auto mb-4" />
           <h1 className="text-4xl font-bold mb-2">Termos de Serviço</h1>
           <p className="text-muted-foreground">Última atualização: {new Date().toLocaleDateString("pt-BR")}</p>
         </div>
@@ -18,7 +18,7 @@ export default function TermsOfService() {
             <section>
               <h2 className="text-2xl font-semibold mb-3">1. Introdução e Aceitação dos Termos</h2>
               <p className="text-muted-foreground">
-                Bem-vindo ao Rede Corretor. Ao acessar e usar nossa plataforma, você concorda em cumprir e estar sujeito aos seguintes termos e condições de uso. Se você não concorda com qualquer parte destes termos, por favor, não use nossos serviços.
+                Bem-vindo à Keyra. Ao acessar e usar nossa plataforma, você concorda em cumprir e estar sujeito aos seguintes termos e condições de uso. Se você não concorda com qualquer parte destes termos, por favor, não use nossos serviços.
               </p>
             </section>
 
@@ -89,7 +89,7 @@ export default function TermsOfService() {
             <section>
               <h2 className="text-2xl font-semibold mb-3">7. Propriedade Intelectual</h2>
               <p className="text-muted-foreground">
-                Todos os direitos sobre o código, design, marca e conteúdo da plataforma são de propriedade exclusiva do Rede Corretor. É proibida a cópia, modificação ou distribuição não autorizada de qualquer parte da plataforma.
+                Todos os direitos sobre o código, design, marca e conteúdo da plataforma são de propriedade exclusiva da Keyra. É proibida a cópia, modificação ou distribuição não autorizada de qualquer parte da plataforma.
               </p>
             </section>
 

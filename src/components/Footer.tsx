@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Building2, Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
+import keyraLogo from "@/assets/keyra-logo.png";
 
 export default function Footer() {
   return (
@@ -9,8 +10,8 @@ export default function Footer() {
           {/* Sobre */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <Building2 className="h-6 w-6" />
-              <span className="text-lg font-bold">Rede Corretor</span>
+              <img src={keyraLogo} alt="Keyra" className="h-6 w-auto" />
+              <span className="text-lg font-bold">Keyra</span>
             </div>
             <p className="text-sidebar-foreground/80 text-sm">
               Plataforma completa de gestão imobiliária para corretores e imobiliárias.
@@ -87,7 +88,7 @@ export default function Footer() {
 
         <div className="mt-8 pt-8 border-t border-sidebar-border">
           <p className="text-sidebar-foreground/60 text-sm text-center">
-            © {new Date().getFullYear()} Rede Corretor. Todos os direitos reservados.
+            © {new Date().getFullYear()} Keyra. Todos os direitos reservados.
           </p>
         </div>
       </div>

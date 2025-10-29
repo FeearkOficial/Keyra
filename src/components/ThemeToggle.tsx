@@ -11,7 +11,7 @@ export function ThemeToggle() {
       <div>
         <Label className="text-base">Tema do Sistema</Label>
         <p className="text-sm text-muted-foreground mt-1">
-          Escolha como o Rede Corretor deve aparecer
+          Escolha como o Keyra deve aparecer
         </p>
       </div>
 
