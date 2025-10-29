@@ -186,10 +186,10 @@ export default function PrivacyPolicy() {
               </p>
               <div className="ml-4 space-y-2">
                 <p className="text-muted-foreground">
-                  <strong>Email:</strong> <a href="mailto:privacidade@redecorretor.com" className="text-primary hover:underline">privacidade@redecorretor.com</a>
+                  <strong>Email:</strong> <a href="mailto:privacidade@keyra.com" className="text-primary hover:underline">privacidade@keyra.com</a>
                 </p>
                 <p className="text-muted-foreground">
-                  <strong>Encarregado de Dados (DPO):</strong> <a href="mailto:dpo@redecorretor.com" className="text-primary hover:underline">dpo@redecorretor.com</a>
+                  <strong>Encarregado de Dados (DPO):</strong> <a href="mailto:dpo@keyra.com" className="text-primary hover:underline">dpo@keyra.com</a>
                 </p>
               </div>
             </section>

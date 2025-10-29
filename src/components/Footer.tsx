@@ -55,11 +55,11 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="mailto:suporte@redecorretor.com"
+                  href="mailto:suporte@keyra.com"
                   className="text-sidebar-foreground/80 hover:text-sidebar-foreground text-sm transition-colors flex items-center gap-2"
                 >
                   <Mail className="h-4 w-4" />
-                  suporte@redecorretor.com
+                  suporte@keyra.com
                 </a>
               </li>
             </ul>
@@ -75,11 +75,11 @@ export default function Footer() {
               </li> */}
               <li>
                 <a
-                  href="mailto:contato@redecorretor.com"
+                  href="mailto:contato@keyra.com"
                   className="text-sidebar-foreground/80 hover:text-sidebar-foreground text-sm transition-colors flex items-center gap-2"
                 >
                   <Mail className="h-4 w-4" />
-                  contato@redecorretor.com
+                  contato@keyra.com
                 </a>
               </li>
             </ul>

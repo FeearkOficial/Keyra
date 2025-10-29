@@ -339,10 +339,10 @@ export default function About() {
                 </div>
                 <h3 className="font-semibold text-xl mb-2">Email</h3>
                 <a
-                  href="mailto:suporte@redecorretor.com.br"
+                  href="mailto:suporte@keyra.com"
                   className="text-primary hover:underline transition-smooth"
                 >
-                  suporte@redecorretor.com.br
+                  suporte@keyra.com
                 </a>
               </CardContent>
             </Card>

@@ -119,7 +119,7 @@ export default function TermsOfService() {
                 Para questões relacionadas aos termos de serviço, entre em contato:
               </p>
               <p className="text-muted-foreground mt-2">
-                Email: <a href="mailto:juridico@redecorretor.com" className="text-primary hover:underline">juridico@redecorretor.com</a>
+                Email: <a href="mailto:juridico@keyra.com" className="text-primary hover:underline">juridico@keyra.com</a>
               </p>
             </section>
           </CardContent>
