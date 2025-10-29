@@ -12,6 +12,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useRoles } from "@/hooks/useRoles";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -38,7 +39,6 @@ const companySchema = z.object({
 const profileSchema = z.object({
   full_name: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
   phone: z.string().optional(),
-  role: z.string().optional(),
 });
 
 // Schema de validação para senha
@@ -62,6 +62,7 @@ export default function Settings() {
   const { data: subscription } = useSubscription();
   const { user } = useAuth();
   const { data: isAdmin, isLoading: isLoadingAdmin } = useIsAdmin();
+  const { data: roles } = useRoles();
 
   // Formulário da empresa
   const companyForm = useForm<CompanyFormData>({
@@ -85,7 +86,6 @@ export default function Settings() {
     defaultValues: {
       full_name: "",
       phone: "",
-      role: "",
     },
   });
 
@@ -122,10 +122,13 @@ export default function Settings() {
       profileForm.reset({
         full_name: profile.full_name || "",
         phone: profile.phone || "",
-        role: profile.role || "",
       });
     }
   }, [profile, profileForm]);
+
+  // Buscar nome do cargo atual
+  const currentRole = roles?.find(r => r.id === profile?.role_id);
+  const roleName = currentRole?.name || "Não atribuído";
 
   // Handler para salvar empresa
   const onSubmitCompany = async (data: CompanyFormData) => {
@@ -456,12 +459,16 @@ export default function Settings() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="role">Função</Label>
+                    <Label htmlFor="role_display">Função</Label>
                     <Input
-                      id="role"
-                      {...profileForm.register("role")}
-                      placeholder="Corretor, Gerente, etc."
+                      id="role_display"
+                      value={roleName}
+                      disabled
+                      className="bg-muted"
                     />
+                    <p className="text-sm text-muted-foreground">
+                      A função só pode ser alterada pelo administrador na página de Equipe
+                    </p>
                   </div>
                   <Button type="submit" disabled={updateProfile.isPending}>
                     {updateProfile.isPending ? "Atualizando..." : "Atualizar Perfil"}
